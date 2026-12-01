@@ -1,0 +1,162 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/*
+ * FISH AND SHIPS - PLAYER CARRY (Brandon)
+ *
+ * Overcooked-style carrying: the player holds ONE item at a time.
+ * Put this on the Player (next to PlayerMovement).
+ *
+ * Controls:
+ *   F = pick up the closest item, or put down what you're holding
+ *       (on a nearby empty ItemSpot/counter if there is one, otherwise on the floor)
+ *
+ * For other scripts (cooking, fishing):
+ *   playerCarry.IsHoldingItem   -> true/false
+ *   playerCarry.HeldItemName    -> e.g. "fish" (or null)
+ *   playerCarry.TakeHeldItem()  -> removes the held item and returns it
+ *   playerCarry.GiveItem(item)  -> puts an item in the player's hands (returns false if hands are full)
+ */
+public class PlayerCarry : MonoBehaviour
+{
+    [Tooltip("How close the player must be to pick up an item or use a counter")]
+    public float reachDistance = 2f;
+
+    [Tooltip("Where the held item floats, relative to the player (x = right, y = up, z = forward)")]
+    public Vector3 holdOffset = new Vector3(0f, 0.6f, 0.8f);
+
+    [Tooltip("Show on-screen text for testing")]
+    public bool showDebugText = true;
+
+    public PickupItem HeldItem { get; private set; }
+    public bool IsHoldingItem => HeldItem != null;
+    public string HeldItemName => HeldItem != null ? HeldItem.itemName : null;
+
+    void Update()
+    {
+        var kb = Keyboard.current;
+        if (kb != null && kb.fKey.wasPressedThisFrame)
+        {
+            if (IsHoldingItem) PutDown();
+            else TryPickUp();
+        }
+
+        // Keep the held item in front of the player
+        if (HeldItem != null)
+        {
+            HeldItem.transform.position = transform.TransformPoint(holdOffset);
+            HeldItem.transform.rotation = transform.rotation;
+        }
+    }
+
+    // ---------- Picking up ----------
+
+    void TryPickUp()
+    {
+        PickupItem nearest = FindNearestItem();
+        if (nearest != null) GiveItem(nearest);
+    }
+
+    public bool GiveItem(PickupItem item)
+    {
+        if (IsHoldingItem || item == null) return false;
+
+        HeldItem = item;
+        item.OnPickedUp();
+        Debug.Log("Picked up " + item.itemName);
+        return true;
+    }
+
+    // ---------- Putting down ----------
+
+    void PutDown()
+    {
+        PickupItem item = HeldItem;
+
+        // 1. Prefer an empty counter/spot within reach
+        ItemSpot spot = FindNearestEmptySpot();
+        if (spot != null)
+        {
+            HeldItem = null;
+            spot.Place(item);
+            Debug.Log("Placed " + item.itemName + " on " + spot.name);
+            return;
+        }
+
+        // 2. Otherwise drop it on the floor in front of the player
+        HeldItem = null;
+        Vector3 dropPoint = transform.position + transform.forward * 1f;
+        if (Physics.Raycast(dropPoint + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 10f))
+        {
+            dropPoint = hit.point + Vector3.up * 0.25f;
+        }
+        item.transform.position = dropPoint;
+        item.transform.rotation = Quaternion.identity;
+        item.OnPutDown();
+        Debug.Log("Dropped " + item.itemName);
+    }
+
+    // Lets other scripts (like a cooking station) take the item from the player
+    public PickupItem TakeHeldItem()
+    {
+        PickupItem item = HeldItem;
+        HeldItem = null;
+        return item;
+    }
+
+    // ---------- Finding things nearby ----------
+
+    PickupItem FindNearestItem()
+    {
+        PickupItem best = null;
+        float bestDist = reachDistance;
+        foreach (PickupItem item in FindObjectsByType<PickupItem>(FindObjectsSortMode.None))
+        {
+            if (item == HeldItem) continue;
+            float d = FlatDistance(item.transform.position);
+            if (d <= bestDist) { best = item; bestDist = d; }
+        }
+        return best;
+    }
+
+    ItemSpot FindNearestEmptySpot()
+    {
+        ItemSpot best = null;
+        float bestDist = reachDistance;
+        foreach (ItemSpot spot in FindObjectsByType<ItemSpot>(FindObjectsSortMode.None))
+        {
+            if (spot.HasItem) continue;
+            float d = FlatDistance(spot.transform.position);
+            if (d <= bestDist) { best = spot; bestDist = d; }
+        }
+        return best;
+    }
+
+    // Distance along the floor only (ignores height difference)
+    float FlatDistance(Vector3 point)
+    {
+        Vector3 a = transform.position; a.y = 0f;
+        point.y = 0f;
+        return Vector3.Distance(a, point);
+    }
+
+    // ---------- Test text ----------
+
+    void OnGUI()
+    {
+        if (!showDebugText) return;
+
+        GUIStyle style = new GUIStyle(GUI.skin.label) { fontSize = 22 };
+        style.normal.textColor = Color.white;
+
+        string text;
+        if (IsHoldingItem)
+            text = "Holding: " + HeldItemName + "   (F to put down)";
+        else if (FindNearestItem() != null)
+            text = "Press F to pick up " + FindNearestItem().itemName;
+        else
+            text = "Hands empty";
+
+        GUI.Label(new Rect(20, Screen.height - 50, 600, 40), text, style);
+    }
+}
