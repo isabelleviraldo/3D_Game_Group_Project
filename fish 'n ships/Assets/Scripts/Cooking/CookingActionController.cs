@@ -25,8 +25,8 @@ using UnityEngine.InputSystem;
  * FRYING
  *   - The ingredient must stay in the fryer for a specific amount of time.
  *   - The thermometer progresses through white, yellow, orange, and red.
- *   - White lasts 20 seconds, yellow lasts 15 seconds, orange lasts 10
- *     seconds, and red continues until the player removes the item.
+ *   - White, yellow, and orange each last 20 seconds. Red continues until
+ *     the player removes the item.
  *   - Orange is the valid removal/serving window. Removing it during white or
  *     yellow means it is not ready; removing it during red burns it.
  *
@@ -35,8 +35,9 @@ using UnityEngine.InputSystem;
  *     then wiggles for the shake window.
  *   - Each shake request has a 20-second window, with at least 30 seconds
  *     between requests. The player must re-select the pan before shaking.
- *   - The player shakes by picking up the pan and moving the mouse forward and
- *     backward several times. Medium mouse movement counts as a shake.
+ *   - When the pan indicator appears, the player shakes the mouse in any
+ *     direction. Four clear reversals count as one successful shake; movement
+ *     strength is not the important part.
  *   - Three successful shakes finish the item.
  *   - Missing three shake opportunities overcooks and burns the item.
  *
@@ -53,10 +54,6 @@ using UnityEngine.InputSystem;
  *   - A vertical speed meter shows the current average scroll speed, with a
  *     blue valid-speed window. The top is fast and the bottom is slow.
  *
- * RICE
- *   - Rice uses the same timed removal idea as frying.
- *   - It must be removed during its valid orange window.
- *
  * This is a prototype controller. It uses simple OnGUI text and temporary
  * mouse/keyboard input so the mechanics can be tested before final visuals,
  * stations, carrying, and inventory are added.
@@ -70,7 +67,6 @@ public class CookingActionController : MonoBehaviour
         Cutting,
         Frying,
         PanCooking,
-        RiceCooking,
         Assembly
     }
 
@@ -133,7 +129,7 @@ public class CookingActionController : MonoBehaviour
         new CutPoint(0.30f, 0.70f),
         new CutPoint(0.15f, 0.50f)
     };
-    [Min(1f)] public float cutPointTolerancePixels = 100f;
+    [Min(1f)] public float cutPointTolerancePixels = 20f;
     [Min(1f)] public float cutDebugPointRadiusPixels = 18f;
     [Min(0.5f)] public float cutDebugLineWidthPixels = 5f;
     [Min(100f)] public float cutTargetSizePixels = 420f;
@@ -141,8 +137,11 @@ public class CookingActionController : MonoBehaviour
 
     [Header("Frying and rice")]
     [Min(0.1f)] public float whiteHeatSeconds = 20f;
-    [Min(0.1f)] public float yellowHeatSeconds = 15f;
-    [Min(0.1f)] public float orangeHeatSeconds = 10f;
+    [Min(0.1f)] public float yellowHeatSeconds = 20f;
+    [Min(0.1f)] public float orangeHeatSeconds = 20f;
+    [Tooltip("Normalized screen position of the thermometer center. Change this to place it above the cooking station.")]
+    public Vector2 thermometerPosition = new Vector2(0.82f, 0.50f);
+    public Vector2 thermometerSize = new Vector2(55f, 230f);
 
     [Header("Pan cooking and grilling")]
     [Min(0.1f)] public float secondsBetweenShakeRequests = 30f;
@@ -151,17 +150,22 @@ public class CookingActionController : MonoBehaviour
     [Min(1)] public int shakesRequired = 3;
     [Min(1)] public int missedShakesBeforeBurning = 3;
     [Min(1f)] public float mouseMovementForHalfShake = 10f;
+    [Tooltip("Normalized screen position of the pan icon center. Change this to place it above the pan station.")]
+    public Vector2 panSignalPosition = new Vector2(0.65f, 0.50f);
+    public Vector2 panSignalSize = new Vector2(150f, 90f);
+    [Min(0.05f)] public float panSignalSlideDistance = 25f;
+    [Min(0.1f)] public float panSignalSlideSpeed = 1.5f;
 
     [Header("Taco and sushi rolling")]
-    [Min(0.1f)] public float requiredRollHoldSeconds = 10f;
+    [Min(0.1f)] public float requiredRollHoldSeconds = 3f;
     [Tooltip("Wide window centered on the meter: 25 to 75 when the display maximum is 100.")]
-    [Min(0.1f)] public float tacoMinimumRollRate = 25f;
-    [Min(0.1f)] public float tacoMaximumRollRate = 75f;
+    [Min(0.1f)] public float tacoMinimumRollRate = 0.25f;
+    [Min(0.1f)] public float tacoMaximumRollRate = 0.75f;
     [Tooltip("Narrower window toward the upper center: 55 to 70 when the display maximum is 100.")]
-    [Min(0.1f)] public float sushiMinimumRollRate = 55f;
-    [Min(0.1f)] public float sushiMaximumRollRate = 70f;
+    [Min(0.1f)] public float sushiMinimumRollRate = 0.45f;
+    [Min(0.1f)] public float sushiMaximumRollRate = 0.70f;
     public bool assemblyDebugClickMode = true;
-    [Min(0.1f)] public float scrollSpeedDisplayMaximum = 100f;
+    [Min(0.1f)] public float scrollSpeedDisplayMaximum = 1f;
     [Min(0.1f)] public float scrollAverageSmoothing = 8f;
     [Tooltip("Lower values make the average scroll-speed circle fall more slowly when the wheel pauses.")]
     [Min(0.01f)] public float scrollAverageRelease = 0.75f;
@@ -185,8 +189,8 @@ public class CookingActionController : MonoBehaviour
     private float shakeRequestStartTime;
     private bool panSelected;
     private int shakeDirectionChanges;
-    private float previousMouseY;
-    private int previousMouseDirection;
+    private Vector2 previousMouseDelta;
+    private bool hasPreviousMouseDelta;
 
     private AssemblyDish currentAssemblyDish;
     private readonly HashSet<string> placedAssemblyItems = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -222,7 +226,6 @@ public class CookingActionController : MonoBehaviour
                 UpdateCutting();
                 break;
             case CookingAction.Frying:
-            case CookingAction.RiceCooking:
                 UpdateTimedCooking();
                 break;
             case CookingAction.PanCooking:
@@ -247,9 +250,6 @@ public class CookingActionController : MonoBehaviour
             case CookingAction.PanCooking:
                 StartPanCooking(debugIngredientName);
                 break;
-            case CookingAction.RiceCooking:
-                StartRiceCooking(debugIngredientName);
-                break;
             case CookingAction.Assembly:
                 StartAssembly(debugAssemblyDish);
                 break;
@@ -266,7 +266,7 @@ public class CookingActionController : MonoBehaviour
 
         if (keyboard.eKey.wasPressedThisFrame)
         {
-            if (CurrentAction == CookingAction.Frying || CurrentAction == CookingAction.RiceCooking)
+            if (CurrentAction == CookingAction.Frying)
             {
                 RemoveTimedItem();
             }
@@ -313,12 +313,6 @@ public class CookingActionController : MonoBehaviour
         CurrentHeatColor = HeatColor.White;
     }
 
-    public void StartRiceCooking(string ingredientName, float cookTimeSeconds = -1f)
-    {
-        BeginAction(CookingAction.RiceCooking, ingredientName);
-        CurrentHeatColor = HeatColor.White;
-    }
-
     public void StartPanCooking(string ingredientName)
     {
         BeginAction(CookingAction.PanCooking, ingredientName);
@@ -329,7 +323,8 @@ public class CookingActionController : MonoBehaviour
         shakeRequestStartTime = 0f;
         panSelected = false;
         shakeDirectionChanges = 0;
-        previousMouseDirection = 0;
+        previousMouseDelta = Vector2.zero;
+        hasPreviousMouseDelta = false;
     }
 
     public void StartAssembly(AssemblyDish dish)
@@ -402,9 +397,9 @@ public class CookingActionController : MonoBehaviour
         if (CurrentAction == CookingAction.PanCooking && IsWaitingForShake)
         {
             panSelected = true;
-            previousMouseDirection = 0;
+            previousMouseDelta = Vector2.zero;
+            hasPreviousMouseDelta = false;
             shakeDirectionChanges = 0;
-            previousMouseY = Mouse.current == null ? 0f : Mouse.current.position.ReadValue().y;
         }
     }
 
@@ -415,7 +410,7 @@ public class CookingActionController : MonoBehaviour
 
     public void RemoveTimedItem()
     {
-        if (CurrentAction != CookingAction.Frying && CurrentAction != CookingAction.RiceCooking)
+        if (CurrentAction != CookingAction.Frying)
         {
             return;
         }
@@ -672,12 +667,16 @@ public class CookingActionController : MonoBehaviour
             shakeRequestStartTime = actionTimer;
             shakeWindowEndTime = actionTimer + shakeWindowSeconds;
             shakeDirectionChanges = 0;
-            previousMouseDirection = 0;
+            previousMouseDelta = Vector2.zero;
+            hasPreviousMouseDelta = false;
         }
 
         if (IsWaitingForShake)
         {
-            if (panSelected && DetectShake())
+            // Selecting the station starts the shake window. From here, any
+            // clear back-and-forth mouse movement counts; the user does not
+            // need to hold the mouse button or press a second key.
+            if (DetectShake())
             {
                 completedShakes++;
                 IsWaitingForShake = false;
@@ -704,26 +703,29 @@ public class CookingActionController : MonoBehaviour
     private bool DetectShake()
     {
         Mouse mouse = Mouse.current;
-        if (mouse == null || !mouse.leftButton.isPressed)
+        if (mouse == null)
         {
             return false;
         }
 
-        float deltaY = mouse.delta.ReadValue().y;
-
-        if (Mathf.Abs(deltaY) < mouseMovementForHalfShake)
+        Vector2 delta = mouse.delta.ReadValue();
+        if (delta.magnitude < mouseMovementForHalfShake)
         {
             return false;
         }
 
-        int direction = deltaY > 0f ? 1 : -1;
-        if (previousMouseDirection != 0 && direction != previousMouseDirection)
+        // Use the direction of the full 2D movement, so horizontal, vertical,
+        // and diagonal shaking all work. A reversal is one half-shake.
+        if (hasPreviousMouseDelta && Vector2.Dot(delta.normalized, previousMouseDelta.normalized) < -0.25f)
         {
             shakeDirectionChanges++;
         }
 
-        previousMouseDirection = direction;
-        return shakeDirectionChanges >= 2;
+        previousMouseDelta = delta;
+        hasPreviousMouseDelta = true;
+        // Four reversals is roughly two back-and-forth motions. More movement
+        // is fine, but force and exact direction are intentionally irrelevant.
+        return shakeDirectionChanges >= 4;
     }
 
     private void UpdateAssembly()
@@ -822,7 +824,6 @@ public class CookingActionController : MonoBehaviour
             case CookingAction.Cutting:
                 return $"Draw the shape: {GetCutProgress():P0}";
             case CookingAction.Frying:
-            case CookingAction.RiceCooking:
                 return $"Heat: {CurrentHeatColor} - press E to remove";
             case CookingAction.PanCooking:
                 return IsWaitingForShake
@@ -861,7 +862,7 @@ public class CookingActionController : MonoBehaviour
             DrawCuttingTarget();
         }
 
-        if (CurrentAction == CookingAction.Frying || CurrentAction == CookingAction.RiceCooking)
+        if (CurrentAction == CookingAction.Frying)
         {
             DrawThermometer();
         }
@@ -935,24 +936,28 @@ public class CookingActionController : MonoBehaviour
 
     private void DrawThermometer()
     {
-        const float width = 55f;
-        const float height = 230f;
-        float x = Screen.width - 130f;
-        float y = Screen.height * 0.5f - height * 0.5f;
+        float width = thermometerSize.x;
+        float height = thermometerSize.y;
+        Vector2 center = new Vector2(
+            thermometerPosition.x * Screen.width,
+            thermometerPosition.y * Screen.height);
+        float bodyWidth = Mathf.Max(18f, width * 0.42f);
+        float bulbDiameter = Mathf.Max(width * 0.78f, 34f);
+        float x = center.x - bodyWidth * 0.5f;
+        float y = center.y - height * 0.5f;
+        float bulbX = center.x - bulbDiameter * 0.5f;
+        float bulbY = y + height - bulbDiameter * 0.72f;
 
         Color previousColor = GUI.color;
         GUI.color = new Color(0.12f, 0.12f, 0.12f, 1f);
-        GUI.Box(new Rect(x - 7f, y - 7f, width + 14f, height + 14f), GUIContent.none);
+        GUI.DrawTexture(new Rect(x - 6f, y - 6f, bodyWidth + 12f, height + 12f), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(bulbX - 6f, bulbY - 6f, bulbDiameter + 12f, bulbDiameter + 12f), Texture2D.whiteTexture);
 
         GUI.color = HeatColorToColor(CurrentHeatColor);
-        GUI.Box(new Rect(x, y, width, height), GUIContent.none);
-
-        GUI.color = Color.white;
-        GUI.Label(new Rect(x - 65f, y - 30f, 190f, 25f), "THERMOMETER");
-        GUI.Label(new Rect(x + width + 10f, y - 3f, 80f, 25f), "RED");
-        GUI.Label(new Rect(x + width + 10f, y + height * 0.33f, 80f, 25f), "ORANGE");
-        GUI.Label(new Rect(x + width + 10f, y + height * 0.66f, 80f, 25f), "YELLOW");
-        GUI.Label(new Rect(x + width + 10f, y + height - 25f, 80f, 25f), "WHITE");
+        // The body and bulb use the same color so the complete thermometer
+        // visibly progresses white -> yellow -> orange -> red.
+        GUI.DrawTexture(new Rect(x, y, bodyWidth, height), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(bulbX, bulbY, bulbDiameter, bulbDiameter), Texture2D.whiteTexture);
         GUI.color = previousColor;
     }
 
@@ -979,13 +984,41 @@ public class CookingActionController : MonoBehaviour
         }
 
         float elapsedSignalTime = actionTimer - shakeRequestStartTime - shakeSignalDelaySeconds;
-        float angle = Mathf.Sin(elapsedSignalTime * 12f) * 12f;
-        Rect panRect = new Rect(Screen.width - 230f, Screen.height * 0.5f - 45f, 90f, 70f);
+        Vector2 center = new Vector2(
+            panSignalPosition.x * Screen.width,
+            panSignalPosition.y * Screen.height);
 
-        Matrix4x4 previousMatrix = GUI.matrix;
-        GUIUtility.RotateAroundPivot(angle, panRect.center);
-        GUI.Box(panRect, "PAN\n↔");
-        GUI.matrix = previousMatrix;
+        // Two quick left/right passes, a short rest, then repeat while the
+        // request is active. This makes the requested motion easy to read.
+        float motionCycle = Mathf.Repeat(elapsedSignalTime * panSignalSlideSpeed, 3.5f);
+        float slide = 0f;
+        if (motionCycle < 2.5f)
+        {
+            slide = Mathf.Sin((motionCycle / 2.5f) * Mathf.PI * 4f) * panSignalSlideDistance;
+        }
+
+        float bodyWidth = panSignalSize.x * 0.48f;
+        float bodyHeight = panSignalSize.y * 0.30f;
+        float bodyX = center.x - bodyWidth * 0.5f + slide;
+        float bodyY = center.y - bodyHeight * 0.15f;
+        float handleWidth = panSignalSize.x * 0.42f;
+        float handleHeight = Mathf.Max(10f, bodyHeight * 0.38f);
+
+        Color previousColor = GUI.color;
+        GUI.color = Color.black;
+        // Simple flat pan made from exactly two black rectangles.
+        GUI.DrawTexture(new Rect(bodyX, bodyY, bodyWidth, bodyHeight), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(bodyX + bodyWidth - 5f, bodyY + bodyHeight * 0.32f,
+            handleWidth, handleHeight), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUI.Label(new Rect(center.x - 75f, center.y + panSignalSize.y * 0.30f,
+            150f, 28f), "SHAKE PAN", new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 18,
+            normal = { textColor = Color.white }
+        });
+        GUI.color = previousColor;
     }
 
     private void DrawRollSpeedMeter()
