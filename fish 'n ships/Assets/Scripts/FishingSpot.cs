@@ -18,6 +18,8 @@ public class FishingSpot : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsPaused) return; // ignore input while the pause menu is open
+
         if (player == null) return;
 
         // Is the player close enough?

@@ -34,6 +34,8 @@ public class PlayerCarry : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsPaused) return; // ignore input while the pause menu is open
+
         var kb = Keyboard.current;
         if (kb != null && kb.fKey.wasPressedThisFrame)
         {

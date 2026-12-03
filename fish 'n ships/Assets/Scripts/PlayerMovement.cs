@@ -26,6 +26,8 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsPaused) return; // ignore input while the pause menu is open
+
         // 1. Read the keyboard (WASD or arrow keys)
         Vector2 input = Vector2.zero;
         var kb = Keyboard.current;
