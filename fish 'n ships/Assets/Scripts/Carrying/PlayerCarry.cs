@@ -34,8 +34,6 @@ public class PlayerCarry : MonoBehaviour
 
     void Update()
     {
-        if (PauseMenu.IsPaused) return; // ignore input while the pause menu is open
-
         var kb = Keyboard.current;
         if (kb != null && kb.fKey.wasPressedThisFrame)
         {
@@ -63,6 +61,19 @@ public class PlayerCarry : MonoBehaviour
     {
         if (IsHoldingItem || item == null) return false;
 
+        // Let an active cooking station decide what happens when the player
+        // picks an item up. Fryers use this to resolve fish/fried fish/burned
+        // fish based on the current heat color. Active cooking stations can
+        // also prevent the item from being removed at the wrong time.
+        if (item.currentSpot != null)
+        {
+            CookingStation station = item.currentSpot.GetComponent<CookingStation>();
+            if (station != null && !station.TryPrepareItemForPickup(item))
+            {
+                return false;
+            }
+        }
+
         HeldItem = item;
         item.OnPickedUp();
         Debug.Log("Picked up " + item.itemName);
@@ -74,6 +85,15 @@ public class PlayerCarry : MonoBehaviour
     void PutDown()
     {
         PickupItem item = HeldItem;
+
+        // An occupied assembly bench may combine the held ingredient with
+        // the ingredient already on the bench.
+        AssemblyStation assemblyStation = FindNearestAssemblyStation();
+        if (assemblyStation != null && assemblyStation.TryPlaceOrCombine(item))
+        {
+            HeldItem = null;
+            return;
+        }
 
         // 1. Prefer an empty counter/spot within reach
         ItemSpot spot = FindNearestEmptySpot();
@@ -131,6 +151,27 @@ public class PlayerCarry : MonoBehaviour
             float d = FlatDistance(spot.transform.position);
             if (d <= bestDist) { best = spot; bestDist = d; }
         }
+        return best;
+    }
+
+    AssemblyStation FindNearestAssemblyStation()
+    {
+        AssemblyStation best = null;
+        float bestDist = reachDistance;
+
+        foreach (AssemblyStation station in FindObjectsByType<AssemblyStation>(FindObjectsSortMode.None))
+        {
+            if (station == null || station.itemSpot == null)
+                continue;
+
+            float d = FlatDistance(station.transform.position);
+            if (d <= bestDist)
+            {
+                best = station;
+                bestDist = d;
+            }
+        }
+
         return best;
     }
 

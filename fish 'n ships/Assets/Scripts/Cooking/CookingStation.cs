@@ -24,7 +24,8 @@ public class CookingStation : MonoBehaviour
     public enum StationType
     {
         CuttingBoard,
-        Fryer
+        Fryer,
+        Pan
     }
 
     [Header("Station setup")]
@@ -39,6 +40,9 @@ public class CookingStation : MonoBehaviour
     public string cuttingOutputName = "cut fish";
     public string fryerInputName = "cut fish";
     public string fryerOutputName = "fried fish";
+
+    public string panInputName = "cut fish";
+    public string panOutputName = "grilled fish";
 
     [Header("Debug display")]
     public bool showDebugText = true;
@@ -85,6 +89,21 @@ public class CookingStation : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
         {
+            if (actionRunning && stationType == StationType.Pan)
+            {
+                if (cookingActions.IsWaitingForShake)
+                {
+                    cookingActions.SelectPanForShaking();
+                    lastMessage = "Pan selected. Shake the mouse now.";
+                }
+                else
+                {
+                    cookingActions.TakePan();
+                }
+
+                return;
+            }
+
             TryStartAction();
         }
     }
@@ -112,11 +131,12 @@ public class CookingStation : MonoBehaviour
                 return;
             }
 
+            cookingActions.SetActionAnchor(transform);
             cookingActions.StartCutting(itemName);
             actionRunning = true;
             lastMessage = "Cutting started.";
         }
-        else
+        else if (stationType == StationType.Fryer)
         {
             if (!NamesMatch(itemName, fryerInputName))
             {
@@ -124,9 +144,23 @@ public class CookingStation : MonoBehaviour
                 return;
             }
 
+            cookingActions.SetActionAnchor(transform);
             cookingActions.StartFrying(itemName);
             actionRunning = true;
-            lastMessage = "Frying started. Remove it during orange.";
+            lastMessage = "Frying started. Pick it up when ready.";
+        }
+        else
+        {
+            if (!NamesMatch(itemName, panInputName))
+            {
+                lastMessage = "The pan needs cut fish.";
+                return;
+            }
+
+            cookingActions.SetActionAnchor(transform);
+            cookingActions.StartPanCooking(itemName);
+            actionRunning = true;
+            lastMessage = "Pan cooking started. Interact when SHAKE NOW appears.";
         }
     }
 
@@ -147,9 +181,12 @@ public class CookingStation : MonoBehaviour
         PickupItem item = itemSpot.CurrentItem;
         if (cookingActions.ActionSucceeded)
         {
-            item.itemName = stationType == StationType.CuttingBoard
-                ? cuttingOutputName
-                : fryerOutputName;
+            if (stationType == StationType.CuttingBoard)
+                item.itemName = cuttingOutputName;
+            else if (stationType == StationType.Fryer)
+                item.itemName = fryerOutputName;
+            else
+                item.itemName = panOutputName;
             lastMessage = "Complete. Press F to pick it up.";
         }
         else
@@ -160,6 +197,43 @@ public class CookingStation : MonoBehaviour
 
         actionRunning = false;
         cookingActions.ResetAction();
+    }
+
+    // Called before PlayerCarry clears the item's currentSpot reference.
+    // Frying resolves on pickup instead of requiring E. Other active stations
+    // keep the item in place until their own interaction completes.
+    public bool TryPrepareItemForPickup(PickupItem item)
+    {
+        if (item == null || itemSpot == null || itemSpot.CurrentItem != item)
+            return true;
+
+        if (!actionRunning)
+            return true;
+
+        if (stationType != StationType.Fryer)
+            return false;
+
+        cookingActions.RemoveTimedItem();
+
+        if (cookingActions.ActionSucceeded)
+        {
+            item.itemName = fryerOutputName;
+            lastMessage = "Perfect fry. Picked up fried fish.";
+        }
+        else if (cookingActions.ActionBurned)
+        {
+            item.itemName = "burned fish";
+            lastMessage = "Burned fish picked up.";
+        }
+        else
+        {
+            item.itemName = fryerInputName;
+            lastMessage = "Fish was removed too early.";
+        }
+
+        actionRunning = false;
+        cookingActions.ResetAction();
+        return true;
     }
 
     private bool NamesMatch(string first, string second)
