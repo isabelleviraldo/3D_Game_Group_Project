@@ -67,8 +67,14 @@ public class PlayerCarry : MonoBehaviour
         // also prevent the item from being removed at the wrong time.
         if (item.currentSpot != null)
         {
-            CookingStation station = item.currentSpot.GetComponent<CookingStation>();
+            CookingStation station = item.currentSpot.GetComponentInParent<CookingStation>();
             if (station != null && !station.TryPrepareItemForPickup(item))
+            {
+                return false;
+            }
+
+            AssemblyStation assemblyStation = item.currentSpot.GetComponentInParent<AssemblyStation>();
+            if (assemblyStation != null && !assemblyStation.CanPickUpItem())
             {
                 return false;
             }

@@ -26,9 +26,22 @@ public class ItemSpot : MonoBehaviour
 
         CurrentItem = item;
         item.currentSpot = this;
-        item.transform.position = transform.position + Vector3.up * placeHeight;
         item.transform.rotation = Quaternion.identity;
         item.OnPutDown();
+
+        // placeHeight represents the counter surface. Different assets have
+        // different pivots: the fish pivot is near its bottom, while the
+        // tortilla sphere pivot is at its center. Offset each item so the
+        // bottom of its collider rests on the same surface.
+        Vector3 targetPosition = transform.position + Vector3.up * placeHeight;
+        Collider itemCollider = item.GetComponent<Collider>();
+        if (itemCollider != null)
+        {
+            float pivotToBottom = item.transform.position.y - itemCollider.bounds.min.y;
+            targetPosition.y += pivotToBottom;
+        }
+
+        item.transform.position = targetPosition;
         return true;
     }
 

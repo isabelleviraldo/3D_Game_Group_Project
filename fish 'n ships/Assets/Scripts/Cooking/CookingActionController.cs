@@ -274,15 +274,24 @@ public class CookingActionController : MonoBehaviour
         // call PlaceAssemblyItem instead of using these number keys.
         if (CurrentAction == CookingAction.Assembly)
         {
-            if (keyboard.digit1Key.wasPressedThisFrame) PlaceAssemblyItem("fish");
-            if (keyboard.digit2Key.wasPressedThisFrame) PlaceAssemblyItem("rice");
+            if (keyboard.digit1Key.wasPressedThisFrame)
+            {
+                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "cut fish" : "tortilla");
+            }
+
+            if (keyboard.digit2Key.wasPressedThisFrame)
+            {
+                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "cooked rice" : "cooked fish");
+            }
+
             if (keyboard.digit3Key.wasPressedThisFrame)
             {
-                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "veggie" : "lemon");
+                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "cooked vegetable" : "cooked rice");
             }
+
             if (keyboard.digit4Key.wasPressedThisFrame)
             {
-                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "seaweed" : "tortilla");
+                PlaceAssemblyItem("seaweed");
             }
         }
     }
@@ -328,18 +337,32 @@ public class CookingActionController : MonoBehaviour
 
         if (dish == AssemblyDish.Sushi)
         {
-            requiredAssemblyItems.Add("fish");
-            requiredAssemblyItems.Add("rice");
-            requiredAssemblyItems.Add("veggie");
+            requiredAssemblyItems.Add("cut fish");
+            requiredAssemblyItems.Add("cooked rice");
+            requiredAssemblyItems.Add("cooked vegetable");
             requiredAssemblyItems.Add("seaweed");
         }
         else
         {
-            requiredAssemblyItems.Add("fish");
-            requiredAssemblyItems.Add("rice");
-            requiredAssemblyItems.Add("lemon");
             requiredAssemblyItems.Add("tortilla");
+            requiredAssemblyItems.Add("cooked fish");
+            requiredAssemblyItems.Add("cooked rice");
         }
+    }
+
+    // Starts the rolling phase after an AssemblyStation has already combined
+    // the complete ingredient set into an open taco or open sushi.
+    public void StartAssemblyRolling(AssemblyDish dish)
+    {
+        StartAssembly(dish);
+
+        placedAssemblyItems.Clear();
+        foreach (string requiredItem in requiredAssemblyItems)
+        {
+            placedAssemblyItems.Add(requiredItem);
+        }
+
+        debugAssemblyPlacedCount = requiredAssemblyItems.Count;
     }
 
     // The future inventory system can call this whenever an item is placed on
