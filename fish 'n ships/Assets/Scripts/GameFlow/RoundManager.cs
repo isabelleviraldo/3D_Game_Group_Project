@@ -1,0 +1,144 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/*
+ * FISH AND SHIPS - ROUND MANAGER (Brandon)
+ *
+ * Timer + score + game over, Overcooked style.
+ * Put this on an empty GameObject in the gameplay scene.
+ *
+ *   - Shows SCORE (top left) and TIME LEFT (top right)
+ *   - Every delivered order adds points (CustomerDelivery calls OrderDelivered)
+ *   - When the timer hits 0, the game freezes and a "Time's Up!" screen shows
+ *     the final score with Play Again / Main Menu buttons
+ *
+ * Other scripts can check RoundManager.IsGameOver.
+ */
+public class RoundManager : MonoBehaviour
+{
+    public static RoundManager Instance { get; private set; }
+    public static bool IsGameOver { get; private set; }
+
+    [Header("Round")]
+    [Tooltip("Length of one round in seconds (180 = 3 minutes)")]
+    public float roundLengthSeconds = 180f;
+    [Tooltip("Points for each delivered order")]
+    public int pointsPerOrder = 100;
+
+    [Header("Menus")]
+    public string mainMenuSceneName = "MainMenu";
+    [Tooltip("Optional: drag a font here. Leave empty for the default.")]
+    public Font font;
+
+    public int Score { get; private set; }
+    public int OrdersDelivered { get; private set; }
+    public float TimeLeft { get; private set; }
+
+    private Text scoreText;
+    private Text timerText;
+    private GameObject gameOverRoot;
+    private Text resultsText;
+
+    void Awake()
+    {
+        Instance = this;
+        IsGameOver = false;
+        Time.timeScale = 1f;
+    }
+
+    void Start()
+    {
+        if (font == null) font = MenuUI.DefaultFont;
+        TimeLeft = roundLengthSeconds;
+        MenuUI.EnsureEventSystem();
+
+        // --- HUD (always on screen) ---
+        Canvas hud = MenuUI.CreateCanvas("Round HUD Canvas", 50);
+        scoreText = MenuUI.CreateText(hud.transform, "", 46, font,
+            new Vector2(-700f, 480f), new Vector2(480f, 80f), Color.white);
+        timerText = MenuUI.CreateText(hud.transform, "", 46, font,
+            new Vector2(700f, 480f), new Vector2(480f, 80f), Color.white);
+        scoreText.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2f, -2f);
+        timerText.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2f, -2f);
+
+        // --- Game over screen (hidden until time runs out) ---
+        Canvas over = MenuUI.CreateCanvas("Game Over Canvas", 200);
+        gameOverRoot = over.gameObject;
+        MenuUI.CreatePanel(gameOverRoot.transform, "Dim", new Color(0f, 0f, 0f, 0.75f));
+        MenuUI.CreateText(gameOverRoot.transform, "Time's Up!", 110, font,
+            new Vector2(0f, 290f), new Vector2(1400f, 150f), MenuUI.TitleColor);
+        resultsText = MenuUI.CreateText(gameOverRoot.transform, "", 50, font,
+            new Vector2(0f, 120f), new Vector2(1400f, 160f), Color.white);
+        MenuUI.CreateButton(gameOverRoot.transform, "Play Again", font, new Vector2(0f, -60f), PlayAgain);
+        MenuUI.CreateButton(gameOverRoot.transform, "Main Menu", font, new Vector2(0f, -180f), GoToMainMenu);
+        gameOverRoot.SetActive(false);
+
+        RefreshHud();
+    }
+
+    void Update()
+    {
+        if (IsGameOver) return;
+
+        // Time.deltaTime is 0 while the pause menu is open, so the timer pauses too
+        TimeLeft -= Time.deltaTime;
+        if (TimeLeft <= 0f)
+        {
+            TimeLeft = 0f;
+            EndRound();
+        }
+        RefreshHud();
+    }
+
+    // Called by CustomerDelivery when the right dish is delivered
+    public static void OrderDelivered(string dishName)
+    {
+        if (Instance == null || IsGameOver) return;
+        Instance.Score += Instance.pointsPerOrder;
+        Instance.OrdersDelivered++;
+        Debug.Log("Delivered " + dishName + " (+" + Instance.pointsPerOrder + "). Score: " + Instance.Score);
+        Instance.RefreshHud();
+    }
+
+    void RefreshHud()
+    {
+        if (scoreText == null) return;
+        scoreText.text = "Score: " + Score;
+
+        int seconds = Mathf.CeilToInt(TimeLeft);
+        timerText.text = "Time: " + (seconds / 60) + ":" + (seconds % 60).ToString("00");
+        timerText.color = TimeLeft <= 30f ? new Color(1f, 0.35f, 0.3f) : Color.white;
+    }
+
+    void EndRound()
+    {
+        IsGameOver = true;
+        Time.timeScale = 0f;
+        resultsText.text = "Orders delivered: " + OrdersDelivered + "\nFinal score: " + Score;
+        gameOverRoot.SetActive(true);
+        Debug.Log("Round over. Score: " + Score);
+    }
+
+    void PlayAgain()
+    {
+        IsGameOver = false;
+        MenuUI.LoadScene(SceneManager.GetActiveScene().path);
+    }
+
+    void GoToMainMenu()
+    {
+        IsGameOver = false;
+        MenuUI.LoadScene(mainMenuSceneName);
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+        if (IsGameOver)
+        {
+            IsGameOver = false;
+            Time.timeScale = 1f;
+        }
+    }
+}

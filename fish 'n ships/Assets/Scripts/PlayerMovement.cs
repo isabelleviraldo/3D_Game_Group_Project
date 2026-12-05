@@ -26,7 +26,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        if (PauseMenu.IsPaused) return; // ignore input while the pause menu is open
+        if (PauseMenu.IsPaused || RoundManager.IsGameOver) return; // ignore input while paused / after time's up
 
         // 1. Read the keyboard (WASD or arrow keys)
         Vector2 input = Vector2.zero;

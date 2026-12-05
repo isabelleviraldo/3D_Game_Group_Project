@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -108,11 +109,32 @@ public class CustomerDelivery : MonoBehaviour
             orderComplete = true;
             message = "Order complete!";
             Debug.Log("Customer received " + requiredItemName + ".", this);
+
+            // (Brandon) Give points, then the customer "eats" the dish and orders again
+            RoundManager.OrderDelivered(requiredItemName);
+            StartCoroutine(NextOrderAfterDelay());
         }
         else if (item != null)
         {
             message = "That is not the requested dish. Bring " + requiredItemName + ".";
         }
+    }
+
+    // (Brandon) After a short pause, remove the delivered dish and place a new order.
+    // Isabelle's customer spawning can replace this later.
+    [Tooltip("Seconds before the customer places a new order")]
+    public float secondsUntilNextOrder = 2f;
+
+    private IEnumerator NextOrderAfterDelay()
+    {
+        yield return new WaitForSeconds(secondsUntilNextOrder);
+
+        if (deliverySpot != null && deliverySpot.HasItem)
+        {
+            PickupItem dish = deliverySpot.TakeItem();
+            if (dish != null) Destroy(dish.gameObject);
+        }
+        GenerateOrder();
     }
 
     private void OnGUI()

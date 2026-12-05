@@ -62,6 +62,8 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
+        if (RoundManager.IsGameOver) return; // no pausing on the Time's Up screen
+
         Keyboard kb = Keyboard.current;
         if (kb == null || !kb.escapeKey.wasPressedThisFrame) return;
 
