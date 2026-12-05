@@ -69,6 +69,7 @@ public class AssemblyStation : MonoBehaviour
     private bool rolling;
     private OpenDishType rollingDish = OpenDishType.None;
     private string lastMessage = "Place ingredients here.";
+    public string LastMessage => lastMessage; // (Brandon) read by GameGuideHUD
 
     private static readonly HashSet<string> TacoIngredients = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -220,8 +221,8 @@ public class AssemblyStation : MonoBehaviour
         existingItem.itemName = rule.resultName;
         existingItem.assemblyType = string.Empty;
         existingItem.assemblyIngredients.Clear();
-        existingItem.transform.position = itemSpot.transform.position + Vector3.up * itemSpot.placeHeight;
         existingItem.transform.rotation = Quaternion.identity;
+        itemSpot.RefreshPositions(); // (Brandon) sit the dish on top of the counter
         Destroy(incomingItem.gameObject);
         return true;
     }

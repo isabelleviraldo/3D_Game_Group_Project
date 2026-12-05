@@ -36,7 +36,7 @@ public class PickupItem : MonoBehaviour
     {
         if (currentSpot != null)
         {
-            currentSpot.ClearItem();
+            currentSpot.ClearItem(this);
             currentSpot = null;
         }
 

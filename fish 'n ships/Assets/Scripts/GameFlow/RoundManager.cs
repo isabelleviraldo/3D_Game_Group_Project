@@ -55,10 +55,11 @@ public class RoundManager : MonoBehaviour
 
         // --- HUD (always on screen) ---
         Canvas hud = MenuUI.CreateCanvas("Round HUD Canvas", 50);
-        scoreText = MenuUI.CreateText(hud.transform, "", 46, font,
-            new Vector2(-700f, 480f), new Vector2(480f, 80f), Color.white);
-        timerText = MenuUI.CreateText(hud.transform, "", 46, font,
-            new Vector2(700f, 480f), new Vector2(480f, 80f), Color.white);
+        // Top right (top left is used by the cooking mini-game status box)
+        scoreText = MenuUI.CreateText(hud.transform, "", 44, font,
+            new Vector2(740f, 490f), new Vector2(420f, 70f), Color.white);
+        timerText = MenuUI.CreateText(hud.transform, "", 44, font,
+            new Vector2(740f, 430f), new Vector2(420f, 70f), Color.white);
         scoreText.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2f, -2f);
         timerText.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2f, -2f);
 

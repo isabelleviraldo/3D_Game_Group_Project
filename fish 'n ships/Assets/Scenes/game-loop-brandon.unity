@@ -205,6 +205,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40560d57e03f944c191b3bc1e7cd3b3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpot
+  maxItems: 0
+  itemSpacing: 0.8
+  snapToColliderTop: 1
   placeHeight: 0.6
 --- !u!65 &14552262
 BoxCollider:
@@ -434,6 +437,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40560d57e03f944c191b3bc1e7cd3b3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpot
+  maxItems: 0
+  itemSpacing: 0.8
+  snapToColliderTop: 1
   placeHeight: 0.6
 --- !u!65 &152433476
 BoxCollider:
@@ -792,6 +798,7 @@ GameObject:
   - component: {fileID: 375964487}
   - component: {fileID: 375964486}
   - component: {fileID: 375964485}
+  - component: {fileID: 375964488}
   m_Layer: 0
   m_Name: RoundManager
   m_TagString: Untagged
@@ -844,6 +851,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &375964488
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 375964484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2000d62f0c23486c8bc712a754a7840, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameGuideHUD
+  hideOldDebugText: 1
+  hintDistance: 2.5
+  font: {fileID: 0}
 --- !u!1 &377737436
 GameObject:
   m_ObjectHideFlags: 0
@@ -2450,6 +2472,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40560d57e03f944c191b3bc1e7cd3b3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpot
+  maxItems: 0
+  itemSpacing: 0.8
+  snapToColliderTop: 1
   placeHeight: 0.6
 --- !u!23 &1327218206
 MeshRenderer:
@@ -2908,6 +2933,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40560d57e03f944c191b3bc1e7cd3b3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpot
+  maxItems: 0
+  itemSpacing: 0.8
+  snapToColliderTop: 1
   placeHeight: 0.6
 --- !u!65 &1959917226
 BoxCollider:
@@ -3113,6 +3141,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 40560d57e03f944c191b3bc1e7cd3b3c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemSpot
+  maxItems: 0
+  itemSpacing: 0.8
+  snapToColliderTop: 1
   placeHeight: 0.6
 --- !u!65 &2143731516
 BoxCollider:

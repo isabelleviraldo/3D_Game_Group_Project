@@ -62,6 +62,7 @@ public class CookingStation : MonoBehaviour
     private bool actionRunning;
     private StationRecipe activeRecipe;
     private string lastMessage = "Place an item here, then press E.";
+    public string LastMessage => lastMessage; // (Brandon) read by GameGuideHUD
 
     private void Awake()
     {

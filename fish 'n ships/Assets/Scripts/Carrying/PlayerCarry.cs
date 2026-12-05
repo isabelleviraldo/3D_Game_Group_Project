@@ -114,13 +114,25 @@ public class PlayerCarry : MonoBehaviour
         }
 
         // 2. Otherwise drop it on the floor in front of the player
-        HeldItem = null;
         Vector3 dropPoint = transform.position + transform.forward * 1f;
         float floorY = transform.position.y - 1f;
         if (Physics.Raycast(dropPoint + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 10f))
         {
+            // In front of us is a counter/station/crate/item, not floor -> it's full,
+            // so keep holding the item instead of piling it on top (Overcooked style)
+            Collider hitCollider = hit.collider;
+            if (hitCollider.GetComponentInParent<ItemSpot>() != null ||
+                hitCollider.GetComponentInParent<IngredientCrate>() != null ||
+                hitCollider.GetComponentInParent<PickupItem>() != null ||
+                hitCollider.GetComponentInParent<CookingStation>() != null ||
+                hitCollider.GetComponentInParent<AssemblyStation>() != null)
+            {
+                ShowMessage("No room here");
+                return;
+            }
             floorY = hit.point.y;
         }
+        HeldItem = null;
         dropPoint.y = floorY;
         item.transform.position = dropPoint;
         item.transform.rotation = Quaternion.identity;
@@ -162,13 +174,20 @@ public class PlayerCarry : MonoBehaviour
 
     ItemSpot FindNearestEmptySpot()
     {
+        // Prefer the counter in front of the player, not just the closest one
+        Vector3 facePoint = transform.position + transform.forward * 1f;
         ItemSpot best = null;
-        float bestDist = reachDistance;
+        float bestScore = float.MaxValue;
         foreach (ItemSpot spot in FindObjectsByType<ItemSpot>(FindObjectsSortMode.None))
         {
-            if (spot.HasItem) continue;
-            float d = FlatDistance(spot.transform.position);
-            if (d <= bestDist) { best = spot; bestDist = d; }
+            if (spot.IsFull) continue;
+            Vector3 center = spot.SurfaceCenter;
+            if (FlatDistance(center) > reachDistance + 0.5f) continue;
+
+            Vector3 a = facePoint; a.y = 0f;
+            Vector3 b = center; b.y = 0f;
+            float score = Vector3.Distance(a, b);
+            if (score < bestScore) { best = spot; bestScore = score; }
         }
         return best;
     }
@@ -202,6 +221,17 @@ public class PlayerCarry : MonoBehaviour
         return Vector3.Distance(a, point);
     }
 
+    // ---------- Short on-screen messages ----------
+
+    private string flashMessage;
+    private float flashUntil;
+
+    void ShowMessage(string message)
+    {
+        flashMessage = message;
+        flashUntil = Time.unscaledTime + 1.5f;
+    }
+
     // ---------- Test text ----------
 
     void OnGUI()
@@ -212,7 +242,9 @@ public class PlayerCarry : MonoBehaviour
         style.normal.textColor = Color.white;
 
         string text;
-        if (IsHoldingItem)
+        if (flashMessage != null && Time.unscaledTime < flashUntil)
+            text = flashMessage;
+        else if (IsHoldingItem)
             text = "Holding: " + HeldItemName + "   (F to put down)";
         else if (FindNearestItem() != null)
             text = "Press F to pick up " + FindNearestItem().itemName;
