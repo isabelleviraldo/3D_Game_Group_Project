@@ -13,11 +13,10 @@ using UnityEngine;
  *   - Cook rice
  *   - Wrap everything together
  *
- * Fried fish and optional chips (fish, potatoes, lemon)
+ * Fried fish and optional chips (fish, potatoes)
  *   - Cut fish
  *   - Fry fish
  *   - Cut potatoes
- *   - Cut lemon
  *   - Fry potatoes
  *   - Combine
  *
@@ -27,11 +26,10 @@ using UnityEngine;
  *   - Cut veggie OR cook rice
  *   - Cook veggie when a veggie side is selected
  *
- * Fish tacos (fish, tortilla, rice, lemon)
+ * Fish tacos (fish, tortilla, rice)
  *   - Cut fish
  *   - Grill fish
  *   - Cook rice
- *   - Cut lemon
  *   - Combine in tortilla
  *
  * Recipe generation:
@@ -121,7 +119,7 @@ public class OrderRandomizer : MonoBehaviour
     [Tooltip("Add all fish here. Fishing can update hasBeenCaught at runtime.")]
     public List<IngredientDefinition> fishTypes = new List<IngredientDefinition>();
     public List<IngredientDefinition> vegetables = new List<IngredientDefinition>();
-    [Tooltip("Add rice, potatoes, lemons, tortillas, and seaweed here.")]
+    [Tooltip("Add rice, potatoes, tortillas, and seaweed here.")]
     public List<IngredientDefinition> otherIngredients = new List<IngredientDefinition>();
 
     [Header("Dish settings")]
@@ -219,7 +217,7 @@ public class OrderRandomizer : MonoBehaviour
 
             case DishType.FriedFish:
                 order.includesChips = UnityEngine.Random.value < friedFishIncludesChipsChance;
-                order.displayText = $"FRIED FISH{(order.includesChips ? " AND CHIPS" : "")}\nFish: {NameOf(order.fish)}\nLemon";
+                order.displayText = $"FRIED FISH{(order.includesChips ? " AND CHIPS" : "")}\nFish: {NameOf(order.fish)}";
                 if (order.includesChips)
                 {
                     order.displayText += "\nPotatoes";
@@ -241,7 +239,7 @@ public class OrderRandomizer : MonoBehaviour
 
             case DishType.FishTacos:
                 order.usesRice = true;
-                order.displayText = $"FISH TACOS\nFish: {NameOf(order.fish)}\nTortilla\nRice\nLemon";
+                order.displayText = $"FISH TACOS\nFish: {NameOf(order.fish)}\nTortilla\nRice";
                 break;
         }
 
@@ -335,7 +333,6 @@ public class OrderRandomizer : MonoBehaviour
             price += FindIngredientPrice(IngredientKind.Potato);
         }
 
-        price += FindIngredientPrice(IngredientKind.Lemon);
         price += FindIngredientPrice(IngredientKind.Tortilla) * (order.dishType == DishType.FishTacos ? 1f : 0f);
         price += FindIngredientPrice(IngredientKind.Seaweed) * (order.dishType == DishType.Sushi ? 1f : 0f);
         return Mathf.Max(0f, price);

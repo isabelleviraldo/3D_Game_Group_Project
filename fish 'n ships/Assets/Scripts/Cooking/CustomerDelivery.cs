@@ -1,63 +1,146 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 /*
- * FISH AND SHIPS - BASIC CUSTOMER DELIVERY
+ * Customer order and delivery bridge.
  *
- * Put this on a customer object with an ItemSpot. The player carries the
- * completed fried fish to the customer and presses F near the customer to
- * place it on the customer's ItemSpot.
+ * A new order is selected when Play starts. The previous order is stored so
+ * repeated Play tests do not immediately request the same dish again.
  */
 public class CustomerDelivery : MonoBehaviour
 {
     public ItemSpot deliverySpot;
+
+    [Header("Order selection")]
+    [Tooltip("Completed dish names that this customer may request.")]
+    public List<string> possibleOrders = new List<string>
+    {
+        "fried fish",
+        "fried fish and chips",
+        "grilled fish",
+        "grilled fish with rice",
+        "grilled fish with vegetables",
+        "fish taco",
+        "sushi"
+    };
+
+    [HideInInspector]
     public string requiredItemName = "fried fish";
+
     public float deliveryDistance = 2.5f;
     public Transform player;
     public bool showDebugText = true;
 
     private bool orderComplete;
     private string message = "Bring fried fish.";
+    private string orderPreferenceKey;
 
     private void Awake()
     {
         if (deliverySpot == null)
-        {
             deliverySpot = GetComponent<ItemSpot>();
-        }
 
         if (player == null)
         {
             GameObject playerObject = GameObject.Find("Player");
-            if (playerObject != null) player = playerObject.transform;
+            if (playerObject != null)
+                player = playerObject.transform;
         }
+
+        orderPreferenceKey = "FishAndShips.CustomerDelivery.LastOrder." +
+                             gameObject.scene.name + "." + gameObject.name;
+    }
+
+    private void Start()
+    {
+        GenerateOrder();
+    }
+
+    public void GenerateOrder()
+    {
+        if (possibleOrders == null || possibleOrders.Count == 0)
+        {
+            requiredItemName = "fried fish";
+        }
+        else
+        {
+            string previousOrder = PlayerPrefs.GetString(orderPreferenceKey, string.Empty);
+            List<string> validOrders = new List<string>();
+
+            foreach (string order in possibleOrders)
+            {
+                if (!string.IsNullOrWhiteSpace(order) &&
+                    !string.Equals(order, previousOrder, StringComparison.OrdinalIgnoreCase))
+                {
+                    validOrders.Add(order.Trim());
+                }
+            }
+
+            // If the list only contains one order, allow it to be selected.
+            if (validOrders.Count == 0)
+            {
+                foreach (string order in possibleOrders)
+                {
+                    if (!string.IsNullOrWhiteSpace(order))
+                        validOrders.Add(order.Trim());
+                }
+            }
+
+            requiredItemName = validOrders[UnityEngine.Random.Range(0, validOrders.Count)];
+            PlayerPrefs.SetString(orderPreferenceKey, requiredItemName);
+            PlayerPrefs.Save();
+        }
+
+        orderComplete = false;
+        message = "Bring " + requiredItemName + ".";
+        Debug.Log("Customer order: " + requiredItemName, this);
     }
 
     private void Update()
     {
         if (orderComplete || deliverySpot == null || !deliverySpot.HasItem)
-        {
             return;
-        }
 
         PickupItem item = deliverySpot.CurrentItem;
-        if (item != null && string.Equals(item.itemName, requiredItemName, System.StringComparison.OrdinalIgnoreCase))
+        if (item != null && string.Equals(item.itemName, requiredItemName, StringComparison.OrdinalIgnoreCase))
         {
             orderComplete = true;
             message = "Order complete!";
             Debug.Log("Customer received " + requiredItemName + ".", this);
+
+            // (Brandon) Give points, then the customer "eats" the dish and orders again
+            RoundManager.OrderDelivered(requiredItemName);
+            StartCoroutine(NextOrderAfterDelay());
         }
         else if (item != null)
         {
-            message = "That is not the requested dish.";
+            message = "That is not the requested dish. Bring " + requiredItemName + ".";
         }
+    }
+
+    // (Brandon) After a short pause, remove the delivered dish and place a new order.
+    // Isabelle's customer spawning can replace this later.
+    [Tooltip("Seconds before the customer places a new order")]
+    public float secondsUntilNextOrder = 2f;
+
+    private IEnumerator NextOrderAfterDelay()
+    {
+        yield return new WaitForSeconds(secondsUntilNextOrder);
+
+        if (deliverySpot != null && deliverySpot.HasItem)
+        {
+            PickupItem dish = deliverySpot.TakeItem();
+            if (dish != null) Destroy(dish.gameObject);
+        }
+        GenerateOrder();
     }
 
     private void OnGUI()
     {
         if (!showDebugText || player == null || orderComplete)
-        {
             return;
-        }
 
         if (Vector3.Distance(player.position, transform.position) <= deliveryDistance)
         {

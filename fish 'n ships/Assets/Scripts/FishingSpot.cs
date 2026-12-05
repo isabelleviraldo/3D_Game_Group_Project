@@ -18,7 +18,7 @@ public class FishingSpot : MonoBehaviour
 
     void Update()
     {
-        if (PauseMenu.IsPaused) return; // ignore input while the pause menu is open
+        if (PauseMenu.IsPaused || RoundManager.IsGameOver) return; // ignore input while paused / after time's up
 
         if (player == null) return;
 

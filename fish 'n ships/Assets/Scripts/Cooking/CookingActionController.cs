@@ -142,6 +142,7 @@ public class CookingActionController : MonoBehaviour
     [Tooltip("Normalized screen position of the thermometer center. Change this to place it above the cooking station.")]
     public Vector2 thermometerPosition = new Vector2(0.82f, 0.50f);
     public Vector2 thermometerSize = new Vector2(55f, 230f);
+    [Range(0.1f, 1f)] public float thermometerDisplayScale = 0.3f;
 
     [Header("Pan cooking and grilling")]
     [Min(0.1f)] public float secondsBetweenShakeRequests = 30f;
@@ -175,6 +176,11 @@ public class CookingActionController : MonoBehaviour
     public bool ActionSucceeded { get; private set; }
     public bool ActionBurned { get; private set; }
     public bool IsWaitingForShake { get; private set; }
+
+    [Header("World UI anchors")]
+    [Tooltip("The station currently associated with the active cooking UI.")]
+    public Transform actionWorldAnchor;
+    [Min(0f)] public float actionUIHeight = 2.5f;
 
     private string currentIngredientName = "ingredient";
     private float actionTimer;
@@ -264,36 +270,28 @@ public class CookingActionController : MonoBehaviour
             return;
         }
 
-        if (keyboard.eKey.wasPressedThisFrame)
-        {
-            if (CurrentAction == CookingAction.Frying)
-            {
-                RemoveTimedItem();
-            }
-            else if (CurrentAction == CookingAction.PanCooking)
-            {
-                TakePan();
-            }
-        }
-
-        if (keyboard.rKey.wasPressedThisFrame && CurrentAction == CookingAction.PanCooking)
-        {
-            SelectPanForShaking();
-        }
-
         // Temporary assembly controls. The eventual carrying system should
         // call PlaceAssemblyItem instead of using these number keys.
         if (CurrentAction == CookingAction.Assembly)
         {
-            if (keyboard.digit1Key.wasPressedThisFrame) PlaceAssemblyItem("fish");
-            if (keyboard.digit2Key.wasPressedThisFrame) PlaceAssemblyItem("rice");
+            if (keyboard.digit1Key.wasPressedThisFrame)
+            {
+                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "cut fish" : "tortilla");
+            }
+
+            if (keyboard.digit2Key.wasPressedThisFrame)
+            {
+                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "cooked rice" : "cooked fish");
+            }
+
             if (keyboard.digit3Key.wasPressedThisFrame)
             {
-                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "veggie" : "lemon");
+                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "cooked vegetable" : "cooked rice");
             }
+
             if (keyboard.digit4Key.wasPressedThisFrame)
             {
-                PlaceAssemblyItem(currentAssemblyDish == AssemblyDish.Sushi ? "seaweed" : "tortilla");
+                PlaceAssemblyItem("seaweed");
             }
         }
     }
@@ -339,18 +337,32 @@ public class CookingActionController : MonoBehaviour
 
         if (dish == AssemblyDish.Sushi)
         {
-            requiredAssemblyItems.Add("fish");
-            requiredAssemblyItems.Add("rice");
-            requiredAssemblyItems.Add("veggie");
+            requiredAssemblyItems.Add("cut fish");
+            requiredAssemblyItems.Add("cooked rice");
+            requiredAssemblyItems.Add("cooked vegetable");
             requiredAssemblyItems.Add("seaweed");
         }
         else
         {
-            requiredAssemblyItems.Add("fish");
-            requiredAssemblyItems.Add("rice");
-            requiredAssemblyItems.Add("lemon");
             requiredAssemblyItems.Add("tortilla");
+            requiredAssemblyItems.Add("cooked fish");
+            requiredAssemblyItems.Add("cooked rice");
         }
+    }
+
+    // Starts the rolling phase after an AssemblyStation has already combined
+    // the complete ingredient set into an open taco or open sushi.
+    public void StartAssemblyRolling(AssemblyDish dish)
+    {
+        StartAssembly(dish);
+
+        placedAssemblyItems.Clear();
+        foreach (string requiredItem in requiredAssemblyItems)
+        {
+            placedAssemblyItems.Add(requiredItem);
+        }
+
+        debugAssemblyPlacedCount = requiredAssemblyItems.Count;
     }
 
     // The future inventory system can call this whenever an item is placed on
@@ -452,6 +464,12 @@ public class CookingActionController : MonoBehaviour
         ActionSucceeded = false;
         ActionBurned = false;
         IsWaitingForShake = false;
+        actionWorldAnchor = null;
+    }
+
+    public void SetActionAnchor(Transform anchor)
+    {
+        actionWorldAnchor = anchor;
     }
 
     private void BeginAction(CookingAction action, string ingredientName)
@@ -673,6 +691,11 @@ public class CookingActionController : MonoBehaviour
 
         if (IsWaitingForShake)
         {
+            if (!panSelected)
+            {
+                return;
+            }
+
             // Selecting the station starts the shake window. From here, any
             // clear back-and-forth mouse movement counts; the user does not
             // need to hold the mouse button or press a second key.
@@ -824,7 +847,7 @@ public class CookingActionController : MonoBehaviour
             case CookingAction.Cutting:
                 return $"Draw the shape: {GetCutProgress():P0}";
             case CookingAction.Frying:
-                return $"Heat: {CurrentHeatColor} - press E to remove";
+                return $"Heat: {CurrentHeatColor} - pick up with F";
             case CookingAction.PanCooking:
                 return IsWaitingForShake
                     ? $"SHAKE NOW: {completedShakes}/{shakesRequired}"
@@ -936,11 +959,11 @@ public class CookingActionController : MonoBehaviour
 
     private void DrawThermometer()
     {
-        float width = thermometerSize.x;
-        float height = thermometerSize.y;
-        Vector2 center = new Vector2(
-            thermometerPosition.x * Screen.width,
-            thermometerPosition.y * Screen.height);
+        float width = thermometerSize.x * thermometerDisplayScale;
+        float height = thermometerSize.y * thermometerDisplayScale;
+        Vector2 center = GetWorldAnchoredGuiPosition(
+            thermometerPosition,
+            Vector2.zero);
         float bodyWidth = Mathf.Max(18f, width * 0.42f);
         float bulbDiameter = Mathf.Max(width * 0.78f, 34f);
         float x = center.x - bodyWidth * 0.5f;
@@ -978,15 +1001,15 @@ public class CookingActionController : MonoBehaviour
 
     private void DrawPanSignal()
     {
-        if (!IsWaitingForShake || actionTimer - shakeRequestStartTime < shakeSignalDelaySeconds)
+        if (!IsWaitingForShake)
         {
             return;
         }
 
-        float elapsedSignalTime = actionTimer - shakeRequestStartTime - shakeSignalDelaySeconds;
-        Vector2 center = new Vector2(
-            panSignalPosition.x * Screen.width,
-            panSignalPosition.y * Screen.height);
+        float elapsedSignalTime = actionTimer - shakeRequestStartTime;
+        Vector2 center = GetWorldAnchoredGuiPosition(
+            panSignalPosition,
+            new Vector2(0f, -panSignalSize.y * 0.5f));
 
         // Two quick left/right passes, a short rest, then repeat while the
         // request is active. This makes the requested motion easy to read.
@@ -1021,12 +1044,33 @@ public class CookingActionController : MonoBehaviour
         GUI.color = previousColor;
     }
 
+    private Vector2 GetWorldAnchoredGuiPosition(Vector2 fallbackNormalizedPosition, Vector2 pixelOffset)
+    {
+        Vector2 fallback = new Vector2(
+            fallbackNormalizedPosition.x * Screen.width,
+            fallbackNormalizedPosition.y * Screen.height);
+
+        if (actionWorldAnchor == null || Camera.main == null)
+            return fallback + pixelOffset;
+
+        Vector3 worldPoint = actionWorldAnchor.position + Vector3.up * actionUIHeight;
+        Vector3 screenPoint = Camera.main.WorldToScreenPoint(worldPoint);
+
+        if (screenPoint.z <= 0f)
+            return fallback + pixelOffset;
+
+        return new Vector2(screenPoint.x, Screen.height - screenPoint.y) + pixelOffset;
+    }
+
     private void DrawRollSpeedMeter()
     {
         float barWidth = 34f;
         float barHeight = 260f;
-        float barX = Screen.width - 110f;
-        float barY = Screen.height * 0.5f - barHeight * 0.5f;
+        Vector2 center = GetWorldAnchoredGuiPosition(
+            new Vector2(0.82f, 0.5f),
+            new Vector2(0f, -barHeight * 0.5f));
+        float barX = center.x - barWidth * 0.5f;
+        float barY = center.y;
         float minimumRate = Mathf.Clamp01(GetMinimumRollRate() / scrollSpeedDisplayMaximum);
         float maximumAllowedRate = GetMaximumRollRate();
         float maximumRate = Mathf.Clamp01(maximumAllowedRate / scrollSpeedDisplayMaximum);
