@@ -116,13 +116,24 @@ public class PlayerCarry : MonoBehaviour
         // 2. Otherwise drop it on the floor in front of the player
         HeldItem = null;
         Vector3 dropPoint = transform.position + transform.forward * 1f;
+        float floorY = transform.position.y - 1f;
         if (Physics.Raycast(dropPoint + Vector3.up * 2f, Vector3.down, out RaycastHit hit, 10f))
         {
-            dropPoint = hit.point + Vector3.up * 0.25f;
+            floorY = hit.point.y;
         }
+        dropPoint.y = floorY;
         item.transform.position = dropPoint;
         item.transform.rotation = Quaternion.identity;
         item.OnPutDown();
+
+        // Rest the BOTTOM of the item's collider on the floor (not its middle),
+        // so tall or centered items don't sink into the ground
+        Collider itemCollider = item.GetComponent<Collider>();
+        if (itemCollider != null)
+        {
+            Physics.SyncTransforms();
+            item.transform.position += Vector3.up * (floorY - itemCollider.bounds.min.y + 0.01f);
+        }
         Debug.Log("Dropped " + item.itemName);
     }
 

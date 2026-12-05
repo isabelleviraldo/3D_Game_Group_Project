@@ -2721,6 +2721,149 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1670448825
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1670448827}
+  - component: {fileID: 1670448826}
+  m_Layer: 0
+  m_Name: FoodModels
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1670448826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1670448825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37592e52f3b724823ad7a0fafbaa1c72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FoodModelLibrary
+  entries:
+  - itemName: fish
+    model: {fileID: 919132149155446097, guid: 826bd6703534dbe448eb55008fb6d1ac, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: rice
+    model: {fileID: 919132149155446097, guid: 2891dc72cf678bd459622f24759e30b7, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: potato
+    model: {fileID: 919132149155446097, guid: f164f47e488ad7d449c6bb9fc07699dd, type: 3}
+    scale: 3
+    tint: {r: 0.8, g: 0.6, b: 0.38, a: 1}
+  - itemName: vegetable
+    model: {fileID: 919132149155446097, guid: 23c47ca9d658d6846981bfc77b9c7e4d, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: tortilla
+    model: {fileID: 919132149155446097, guid: 595f57d8b8c86d749ada23cb982957bb, type: 3}
+    scale: 2.5
+    tint: {r: 1, g: 0.9, b: 0.7, a: 1}
+  - itemName: seaweed
+    model: {fileID: 919132149155446097, guid: 2f7841034fda48743a2ceb23a06f8d7d, type: 3}
+    scale: 2
+    tint: {r: 0.15, g: 0.35, b: 0.15, a: 1}
+  - itemName: cut fish
+    model: {fileID: 919132149155446097, guid: 660836aa9efcca74e8b42df10b70a7f2, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: fried fish
+    model: {fileID: 919132149155446097, guid: 826bd6703534dbe448eb55008fb6d1ac, type: 3}
+    scale: 3
+    tint: {r: 1, g: 0.75, b: 0.4, a: 1}
+  - itemName: grilled fish
+    model: {fileID: 919132149155446097, guid: 826bd6703534dbe448eb55008fb6d1ac, type: 3}
+    scale: 3
+    tint: {r: 0.7, g: 0.5, b: 0.35, a: 1}
+  - itemName: cooked rice
+    model: {fileID: 919132149155446097, guid: e1cf4be169cd7fe4cb5f062629e59228, type: 3}
+    scale: 2.5
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: cut potato
+    model: {fileID: 919132149155446097, guid: 8a87b71b952c20742b0fec73d14db303, type: 3}
+    scale: 3
+    tint: {r: 0.8, g: 0.6, b: 0.38, a: 1}
+  - itemName: chips
+    model: {fileID: 919132149155446097, guid: 4e0b8792c443ee74683365d21928f375, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: cut vegetable
+    model: {fileID: 919132149155446097, guid: c273ec72b18f93f498ce772fa5f7ed3d, type: 3}
+    scale: 3
+    tint: {r: 1, g: 0.6, b: 0.3, a: 1}
+  - itemName: cooked vegetable
+    model: {fileID: 919132149155446097, guid: 73c56e3b2a81f7f459e65369c26231e1, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: taco filling
+    model: {fileID: 919132149155446097, guid: a09ca953eddb41549af51f1918a32a80, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: open taco
+    model: {fileID: 919132149155446097, guid: a09ca953eddb41549af51f1918a32a80, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: fish taco
+    model: {fileID: 919132149155446097, guid: a09ca953eddb41549af51f1918a32a80, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: open sushi
+    model: {fileID: 919132149155446097, guid: 55b4c41acb7b0d14a80d6771b17c612d, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: sushi
+    model: {fileID: 919132149155446097, guid: 55b4c41acb7b0d14a80d6771b17c612d, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: fried fish and chips
+    model: {fileID: 919132149155446097, guid: 4e0b8792c443ee74683365d21928f375, type: 3}
+    scale: 3
+    tint: {r: 1, g: 0.75, b: 0.4, a: 1}
+  - itemName: grilled fish with rice
+    model: {fileID: 919132149155446097, guid: 1f654c0d4158a934ebaabfd2997000a8, type: 3}
+    scale: 2.5
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: grilled fish with vegetables
+    model: {fileID: 919132149155446097, guid: 1f654c0d4158a934ebaabfd2997000a8, type: 3}
+    scale: 2.5
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: burned food
+    model: {fileID: 919132149155446097, guid: d2694a067d979234186826a28a7e4102, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  - itemName: burned dish
+    model: {fileID: 919132149155446097, guid: d2694a067d979234186826a28a7e4102, type: 3}
+    scale: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+  burnedTint: {r: 0.18, g: 0.13, b: 0.1, a: 1}
+  checkInterval: 0.15
+--- !u!4 &1670448827
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1670448825}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 8.48395, y: 0.71315, z: 0.35206}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1959917223 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 63bc3eb3ade3a154dbd752ebfffa0223, type: 3}
@@ -3087,3 +3230,4 @@ SceneRoots:
   - {fileID: 723180257}
   - {fileID: 806425384}
   - {fileID: 375964487}
+  - {fileID: 1670448827}
