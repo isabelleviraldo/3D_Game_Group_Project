@@ -2,17 +2,32 @@ using UnityEngine;
 
 public class FishingGame : MonoBehaviour
 {
-    [Header("Variable")]
+    [Header("Settings")]
     public bool IsFishing = false;
+    public FishingProgress progress;
+    public GameObject game;
 
-    void Start()
+    public void Start()
     {
-        
+        StartGame();
     }
 
-
-    void Update()
+    public void StartGame()
     {
-        
+        if (!IsFishing)
+        {
+            progress.StartGame();
+            IsFishing = true;
+        }
+    }
+
+    public void FishingSuccess()
+    {
+        Debug.Log("FishingSuccess");
+    }
+
+    public void FishingFail()
+    {
+        Debug.Log("FishingFail");
     }
 }
