@@ -33,6 +33,7 @@ public class RoundManager : MonoBehaviour
 
     public int Score { get; private set; }
     public int OrdersDelivered { get; private set; }
+    public int TipsEarned { get; private set; }
     public float TimeLeft { get; private set; }
 
     private Text scoreText;
@@ -93,12 +94,14 @@ public class RoundManager : MonoBehaviour
     }
 
     // Called by CustomerDelivery when the right dish is delivered
-    public static void OrderDelivered(string dishName)
+    public static void OrderDelivered(string dishName, int tip = 0)
     {
         if (Instance == null || IsGameOver) return;
-        Instance.Score += Instance.pointsPerOrder;
+        int points = Instance.pointsPerOrder + Mathf.Max(0, tip);
+        Instance.Score += points;
         Instance.OrdersDelivered++;
-        Debug.Log("Delivered " + dishName + " (+" + Instance.pointsPerOrder + "). Score: " + Instance.Score);
+        Instance.TipsEarned += Mathf.Max(0, tip);
+        Debug.Log("Delivered " + dishName + " (+" + Instance.pointsPerOrder + " +" + tip + " tip). Score: " + Instance.Score);
         Instance.RefreshHud();
     }
 
@@ -116,7 +119,7 @@ public class RoundManager : MonoBehaviour
     {
         IsGameOver = true;
         Time.timeScale = 0f;
-        resultsText.text = "Orders delivered: " + OrdersDelivered + "\nFinal score: " + Score;
+        resultsText.text = "Orders delivered: " + OrdersDelivered + "   Tips: " + TipsEarned + "\nFinal score: " + Score;
         gameOverRoot.SetActive(true);
         Debug.Log("Round over. Score: " + Score);
     }

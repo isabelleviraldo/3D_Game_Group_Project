@@ -76,9 +76,9 @@ public class GameGuideHUD : MonoBehaviour
         Canvas canvas = MenuUI.CreateCanvas("Guide HUD Canvas", 40);
 
         // --- Top: order ---
-        RectTransform top = CreateBox(canvas.transform, new Vector2(0f, 455f), new Vector2(1000f, 150f));
-        orderTitle = MenuUI.CreateText(top, "", 40, font, new Vector2(0f, 42f), new Vector2(960f, 56f), MenuUI.TitleColor);
-        orderSteps = MenuUI.CreateText(top, "", 24, font, new Vector2(0f, -25f), new Vector2(960f, 80f), Color.white);
+        RectTransform top = CreateBox(canvas.transform, new Vector2(0f, 430f), new Vector2(1060f, 200f));
+        orderTitle = MenuUI.CreateText(top, "", 32, font, new Vector2(0f, 50f), new Vector2(1020f, 90f), MenuUI.TitleColor);
+        orderSteps = MenuUI.CreateText(top, "", 23, font, new Vector2(0f, -55f), new Vector2(1020f, 80f), Color.white);
 
         // --- Bottom: holding + hint ---
         RectTransform bottom = CreateBox(canvas.transform, new Vector2(0f, -470f), new Vector2(1100f, 110f));
@@ -115,17 +115,54 @@ public class GameGuideHUD : MonoBehaviour
 
     void UpdateOrder()
     {
-        CustomerDelivery customer = FindFirstObjectByType<CustomerDelivery>();
-        if (customer == null)
+        // All customers currently waiting, most impatient first
+        List<CustomerDelivery> waiting = new List<CustomerDelivery>();
+        int onTheWay = 0;
+        foreach (CustomerDelivery c in FindObjectsByType<CustomerDelivery>(FindObjectsSortMode.None))
         {
-            orderTitle.text = "No customer yet";
+            if (c.OrderComplete) continue;
+            CustomerMover m = c.GetComponent<CustomerMover>();
+            if (m != null && !m.IsWaiting)
+            {
+                if (m.CurrentState == CustomerMover.State.Arriving) onTheWay++;
+                continue;
+            }
+            waiting.Add(c);
+        }
+        waiting.Sort((a, b) => PatienceOf(a).CompareTo(PatienceOf(b)));
+
+        if (waiting.Count == 0)
+        {
+            orderTitle.text = onTheWay > 0 ? "A customer is on the way..." : "No orders right now";
             orderSteps.text = "";
             return;
         }
 
-        string dish = customer.requiredItemName;
-        orderTitle.text = "ORDER:  " + Capitalize(dish);
-        orderSteps.text = Recipes.TryGetValue(dish ?? "", out string steps) ? steps : "";
+        // e.g. "ORDERS:  Fish Taco (1:05)   |   Sushi (1:52)"
+        List<string> parts = new List<string>();
+        foreach (CustomerDelivery c in waiting)
+        {
+            float p = PatienceOf(c);
+            parts.Add(Capitalize(c.requiredItemName) + (p < float.MaxValue ? " (" + FormatTime(p) + ")" : ""));
+        }
+        orderTitle.text = "ORDERS:  " + string.Join("   |   ", parts);
+
+        string first = waiting[0].requiredItemName ?? "";
+        orderSteps.text = Recipes.TryGetValue(first, out string steps)
+            ? Capitalize(first) + ":  " + steps
+            : "";
+    }
+
+    static float PatienceOf(CustomerDelivery c)
+    {
+        CustomerMover m = c.GetComponent<CustomerMover>();
+        return m != null ? m.PatienceLeft : float.MaxValue;
+    }
+
+    static string FormatTime(float seconds)
+    {
+        int s = Mathf.CeilToInt(seconds);
+        return (s / 60) + ":" + (s % 60).ToString("00");
     }
 
     void UpdateBottom()
@@ -151,8 +188,12 @@ public class GameGuideHUD : MonoBehaviour
 
         // Customer
         CustomerDelivery customer = Nearest(FindObjectsByType<CustomerDelivery>(FindObjectsSortMode.None));
-        if (customer != null)
-            return "Customer wants " + customer.requiredItemName + "  -  press F to hand it over";
+        if (customer != null && !customer.OrderComplete)
+        {
+            CustomerMover m = customer.GetComponent<CustomerMover>();
+            if (m == null || m.IsWaiting)
+                return "Customer wants " + customer.requiredItemName + "  -  press F to hand it over";
+        }
 
         // Something to pick up
         if (playerCarry != null && !playerCarry.IsHoldingItem)
