@@ -101,6 +101,7 @@ public class RollingBarrel : MonoBehaviour
         PlayerCarry carry = player.GetComponent<PlayerCarry>();
         if (carry != null && carry.IsHoldingItem) carry.DropHeldItem();
 
+        CameraController.Shake(0.35f, 0.3f);
         Debug.Log("Hit by a barrel!");
     }
 }

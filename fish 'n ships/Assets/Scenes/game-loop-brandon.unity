@@ -1725,6 +1725,7 @@ GameObject:
   - component: {fileID: 961739752}
   - component: {fileID: 961739751}
   - component: {fileID: 961739750}
+  - component: {fileID: 961739754}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1850,6 +1851,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 55, y: 0, z: 0}
+--- !u!114 &961739754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961739749}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f82669e1fd4c64e30aa5af5376818c6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraController
+  target: {fileID: 0}
+  followAmount: 0.5
+  smoothSpeed: 4
+  playIntro: 1
+  introDuration: 3
+  introOrbitAngle: 140
+  introZoomOut: 1.8
 --- !u!1 &991764010
 GameObject:
   m_ObjectHideFlags: 0
@@ -2597,6 +2617,65 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: 4.36}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1328622891
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1328622893}
+  - component: {fileID: 1328622892}
+  m_Layer: 0
+  m_Name: ShipLanterns
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1328622892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1328622891}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49c2a12071d1340fe930f3b942f07082, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipLanterns
+  lanternModel: {fileID: 919132149155446097, guid: 450c014ca76451f428ec816a7895cdcb, type: 3}
+  deckSize: {x: 14, y: 14}
+  lanternHeight: 2.6
+  lanternSize: 0.7
+  addSideLanterns: 1
+  lanternColor: {r: 1, g: 0.65, b: 0.3, a: 1}
+  lanternIntensity: 3
+  lanternRange: 7
+  spotlightTarget: {fileID: 1583192294}
+  spotColor: {r: 1, g: 0.95, b: 0.8, a: 1}
+  spotIntensity: 15
+  spotHeight: 7
+  spotAngle: 45
+  dimTheSun: 1
+  sunIntensity: 0.6
+--- !u!4 &1328622893
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1328622891}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3371,3 +3450,4 @@ SceneRoots:
   - {fileID: 1670448827}
   - {fileID: 1583192294}
   - {fileID: 33583759}
+  - {fileID: 1328622893}
