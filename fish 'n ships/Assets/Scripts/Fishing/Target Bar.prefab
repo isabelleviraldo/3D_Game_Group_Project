@@ -171,4 +171,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 693e3c9ddc808f744a30585b0fca2e0c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetBar
+  RespawnDelay: 2
   BodyArea: {fileID: 1957794093447350842}

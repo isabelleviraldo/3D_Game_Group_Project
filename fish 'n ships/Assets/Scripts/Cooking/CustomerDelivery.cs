@@ -34,6 +34,7 @@ public class CustomerDelivery : MonoBehaviour
     public bool showDebugText = true;
 
     private bool orderComplete;
+    public bool OrderComplete => orderComplete; // (Brandon) read by GameGuideHUD
     private string message = "Bring fried fish.";
     private string orderPreferenceKey;
 
@@ -103,6 +104,11 @@ public class CustomerDelivery : MonoBehaviour
         if (orderComplete || deliverySpot == null || !deliverySpot.HasItem)
             return;
 
+        // (Brandon) Spawned customers only take food once they've arrived
+        CustomerMover mover = GetComponent<CustomerMover>();
+        if (mover != null && !mover.IsWaiting)
+            return;
+
         PickupItem item = deliverySpot.CurrentItem;
         if (item != null && string.Equals(item.itemName, requiredItemName, StringComparison.OrdinalIgnoreCase))
         {
@@ -110,9 +116,18 @@ public class CustomerDelivery : MonoBehaviour
             message = "Order complete!";
             Debug.Log("Customer received " + requiredItemName + ".", this);
 
-            // (Brandon) Give points, then the customer "eats" the dish and orders again
-            RoundManager.OrderDelivered(requiredItemName);
-            StartCoroutine(NextOrderAfterDelay());
+            // (Brandon) Give points (+ speed tip). Spawned customers swim away;
+            // a single placed customer just orders again.
+            if (mover != null)
+            {
+                RoundManager.OrderDelivered(requiredItemName, mover.TipForServingNow());
+                mover.Leave();
+            }
+            else
+            {
+                RoundManager.OrderDelivered(requiredItemName);
+                StartCoroutine(NextOrderAfterDelay());
+            }
         }
         else if (item != null)
         {

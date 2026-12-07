@@ -3,14 +3,13 @@ using UnityEngine.InputSystem;
 
 public class PlayerBar : MonoBehaviour
 {
+    [Header("Settings")]
     public FishingProgress Progress;
 
-    [Header("Rotation")]
     public float rotationSpeed = 90f;
     public float minAngle = -270f;
     public float maxAngle = 0f;
 
-    [Header("UI Area")]
     public RectTransform bodyArea;
     public Canvas canvas;
     public string targetTag = "Target";
@@ -31,6 +30,11 @@ public class PlayerBar : MonoBehaviour
 
     private void Update()
     {
+        if (!Progress.GameStarts || Progress == null)
+        {
+            return;
+        }
+
         if (Mouse.current != null &&
             Mouse.current.rightButton.wasPressedThisFrame)
         {
@@ -62,24 +66,41 @@ public class PlayerBar : MonoBehaviour
 
     private void CheckBodyArea()
     {
-        GameObject[] targets =
-            GameObject.FindGameObjectsWithTag(targetTag);
+        GameObject[] targets = GameObject.FindGameObjectsWithTag(targetTag);
 
         foreach (GameObject target in targets)
         {
-            RectTransform targetRect =
-                target.GetComponent<RectTransform>();
+            TargetBar targetBar = target.GetComponent<TargetBar>();
+
+            if (targetBar == null)
+            {
+                targetBar = target.GetComponentInParent<TargetBar>();
+            }
+
+            if (targetBar == null)
+            {
+                targetBar = target.GetComponentInChildren<TargetBar>();
+            }
+
+            if (targetBar == null)
+                continue;
+
+            RectTransform targetRect = targetBar.BodyArea;
 
             if (targetRect == null)
                 continue;
 
             if (IsPlayerFullyInside(bodyArea, targetRect))
             {
+                Debug.Log("Target successfully detected.");
                 Progress.Hooked();
+                StartCoroutine(targetBar.HideAndRespawn());
+
                 return;
             }
         }
 
+        Debug.Log("No target detected.");
         Progress.Failed_Check();
     }
 

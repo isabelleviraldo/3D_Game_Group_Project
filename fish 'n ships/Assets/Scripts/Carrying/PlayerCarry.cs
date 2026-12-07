@@ -149,6 +149,32 @@ public class PlayerCarry : MonoBehaviour
         Debug.Log("Dropped " + item.itemName);
     }
 
+    // Knocked out of your hands (e.g. hit by a barrel): lands on the floor nearby
+    public void DropHeldItem()
+    {
+        PickupItem item = HeldItem;
+        if (item == null) return;
+        HeldItem = null;
+
+        Vector2 r = Random.insideUnitCircle.normalized * 1.2f;
+        Vector3 pos = transform.position + new Vector3(r.x, 0f, r.y);
+        CharacterController cc = GetComponent<CharacterController>();
+        float floorY = cc != null ? cc.bounds.min.y : transform.position.y - 1f;
+        pos.y = floorY;
+
+        item.transform.position = pos;
+        item.transform.rotation = Quaternion.identity;
+        item.OnPutDown();
+
+        Collider itemCollider = item.GetComponent<Collider>();
+        if (itemCollider != null)
+        {
+            Physics.SyncTransforms();
+            item.transform.position += Vector3.up * (floorY - itemCollider.bounds.min.y + 0.01f);
+        }
+        ShowMessage("Dropped it!");
+    }
+
     // Lets other scripts (like a cooking station) take the item from the player
     public PickupItem TakeHeldItem()
     {

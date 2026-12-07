@@ -19,6 +19,15 @@ public class PlayerMovement : MonoBehaviour
     private float dashTimer;
     private float cooldownTimer;
 
+    // Knockback (e.g. hit by a barrel)
+    private Vector3 knockbackVelocity;
+
+    public void Knockback(Vector3 velocity)
+    {
+        knockbackVelocity = velocity;
+        dashTimer = 0f;
+    }
+
     void Start()
     {
         controller = GetComponent<CharacterController>();
@@ -69,6 +78,10 @@ public class PlayerMovement : MonoBehaviour
             velocity = transform.forward * dashSpeed;
             dashTimer -= Time.deltaTime;
         }
+
+        // Knockback fades out quickly
+        velocity += knockbackVelocity;
+        knockbackVelocity = Vector3.MoveTowards(knockbackVelocity, Vector3.zero, 40f * Time.deltaTime);
 
         // 7. Actually move
         velocity.y = verticalVelocity;

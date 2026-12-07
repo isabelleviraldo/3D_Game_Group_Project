@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -11,97 +12,114 @@ public class FishingProgress : MonoBehaviour
     public Vector3 MinScale = new Vector3(0.25f, 0.25f, 0.25f);
     public Vector3 MaxScale = new Vector3(2.6f, 2.6f, 2.6f);
 
-    [Header("Called when limits are reached")]
-    public UnityEvent OnMaxScaleReached;
-    public UnityEvent OnMinScaleReached;
+    public bool GameStarts = false;
+    public bool Success = false;
 
-    public bool IsShrinking;
+    public FishingGame GameManager;
+    private Coroutine progressCoroutine;
 
-    private bool maxEventCalled;
-    private bool minEventCalled;
-
-    private void Update()
+    public void StartGame()
     {
-        if (!IsShrinking)
-            return;
-
-        transform.localScale = Vector3.MoveTowards(
-            transform.localScale,
-            MinScale,
-            ShrinkSpeed * Time.deltaTime
-        );
-
-        if (transform.localScale == MinScale)
+        if (progressCoroutine != null)
         {
-            IsShrinking = false;
-            CallMinScaleEvent();
+            StopCoroutine(progressCoroutine);
+        }
+
+        GameStarts = true;
+        Success = false;
+
+        progressCoroutine = StartCoroutine(ShrinkLoop());
+    }
+
+    private IEnumerator ShrinkLoop()
+    {
+        while (GameStarts)
+        {
+            transform.localScale = Vector3.MoveTowards(
+                transform.localScale,
+                MinScale,
+                ShrinkSpeed * Time.deltaTime
+            );
+
+            if (IsAtScale(MinScale))
+            {
+                transform.localScale = MinScale;
+                EndGame(false);
+                yield break;
+            }
+
+            yield return null;
         }
     }
 
     public void Hooked()
     {
+        if (!GameStarts)
+            return;
+
         GrowScale(SuccessGrow);
     }
 
     public void Failed_Check()
     {
+        if (!GameStarts)
+            return;
+
         DecreaseScale(FailedDecrease);
     }
 
     public void GrowScale(float amount)
     {
-        Vector3 newScale =
-            transform.localScale + Vector3.one * amount;
+        Vector3 newScale = transform.localScale + Vector3.one * amount;
 
         transform.localScale = Vector3.Min(newScale, MaxScale);
 
-        minEventCalled = false;
-
-        if (transform.localScale == MaxScale)
+        if (IsAtScale(MaxScale))
         {
-            CallMaxScaleEvent();
+            transform.localScale = MaxScale;
+            EndGame(true);
         }
     }
 
     public void DecreaseScale(float amount)
     {
-        Vector3 newScale =
-            transform.localScale - Vector3.one * amount;
+        Vector3 newScale = transform.localScale - Vector3.one * amount;
 
         transform.localScale = Vector3.Max(newScale, MinScale);
 
-        maxEventCalled = false;
-
-        if (transform.localScale == MinScale)
+        if (IsAtScale(MinScale))
         {
-            CallMinScaleEvent();
+            transform.localScale = MinScale;
+            EndGame(false);
         }
     }
 
-    public void ShrinkGradually()
+    private void EndGame(bool didSucceed)
     {
-        if (transform.localScale != MinScale)
+        GameStarts = false;
+        Success = didSucceed;
+
+        if (progressCoroutine != null)
         {
-            IsShrinking = true;
+            StopCoroutine(progressCoroutine);
+            progressCoroutine = null;
+        }
+
+        if (Success)
+        {
+            GameManager.FishingSuccess();
+        }
+        else
+        {
+            GameManager.FishingFail();
         }
     }
 
-    private void CallMaxScaleEvent()
+    private bool IsAtScale(Vector3 targetScale)
     {
-        if (maxEventCalled)
-            return;
-
-        IsShrinking = false;
-        maxEventCalled = true;
-        OnMaxScaleReached?.Invoke();
-    }
-
-    private void CallMinScaleEvent()
-    {
-        if (minEventCalled)
-            return;
-
-        minEventCalled = true;
-        OnMinScaleReached?.Invoke();
+        return Vector3.Distance(
+            transform.localScale,
+            targetScale
+        ) < 0.001f;
     }
 }
