@@ -95,7 +95,8 @@ public class CustomerMover : MonoBehaviour
 
         bobTimer += Time.deltaTime;
         bool arrived = Vector3.Distance(next, target) < 0.02f;
-        next.y = target.y + (arrived ? 0f : Mathf.Sin(bobTimer * 6f) * bobHeight);
+        bool hasBoat = transform.Find("Boat") != null; // the boat rocks instead
+        next.y = target.y + (arrived || hasBoat ? 0f : Mathf.Sin(bobTimer * 6f) * bobHeight);
         transform.position = next;
         return arrived;
     }

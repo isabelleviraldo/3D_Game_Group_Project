@@ -17,7 +17,11 @@ public class ShipLanterns : MonoBehaviour
     [Header("Lanterns (point lights)")]
     [Tooltip("Lantern model (filled in automatically). Leave empty for lights only.")]
     public GameObject lanternModel;
-    [Tooltip("Width (X) and length (Z) of the area to put lanterns around")]
+    [Tooltip("Measure the wooden deck (children of 'Floor') and hang lanterns just inside its edges")]
+    public bool fitToDeck = true;
+    [Tooltip("How far in from the deck edge the lanterns hang (when Fit To Deck is on)")]
+    public float edgeInset = 0.6f;
+    [Tooltip("Width (X) and length (Z) of the area to put lanterns around (used when Fit To Deck is off)")]
     public Vector2 deckSize = new Vector2(14f, 14f);
     public float lanternHeight = 2.6f;
     public float lanternSize = 0.7f;
@@ -42,8 +46,13 @@ public class ShipLanterns : MonoBehaviour
     {
         if (dimTheSun) DimSun();
 
-        float hx = deckSize.x / 2f, hz = deckSize.y / 2f;
         Vector3 c = transform.position;
+        if (fitToDeck && TryGetDeckBounds(out Bounds deck))
+        {
+            deckSize = new Vector2(deck.size.x - edgeInset * 2f, deck.size.z - edgeInset * 2f);
+            c = new Vector3(deck.center.x, deck.max.y, deck.center.z);
+        }
+        float hx = deckSize.x / 2f, hz = deckSize.y / 2f;
         PlaceLantern(c + new Vector3(-hx, 0f, -hz));
         PlaceLantern(c + new Vector3(hx, 0f, -hz));
         PlaceLantern(c + new Vector3(-hx, 0f, hz));
@@ -63,6 +72,21 @@ public class ShipLanterns : MonoBehaviour
         }
 
         if (spotlightTarget != null) PlaceSpotlight();
+    }
+
+    static bool TryGetDeckBounds(out Bounds bounds)
+    {
+        bounds = default;
+        GameObject floor = GameObject.Find("Floor");
+        if (floor == null) return false;
+        bool found = false;
+        foreach (Renderer r in floor.GetComponentsInChildren<Renderer>())
+        {
+            if (r.gameObject == floor) continue; // skip the big gray plane
+            if (!found) { bounds = r.bounds; found = true; }
+            else bounds.Encapsulate(r.bounds);
+        }
+        return found;
     }
 
     void DimSun()

@@ -89,6 +89,21 @@ public class CustomerDelivery : MonoBehaviour
                 }
             }
 
+            // (Brandon) Prefer dishes no other customer is waiting on, for variety
+            List<string> fresh = new List<string>();
+            foreach (string order in validOrders)
+            {
+                bool taken = false;
+                foreach (CustomerDelivery other in FindObjectsByType<CustomerDelivery>(FindObjectsSortMode.None))
+                {
+                    if (other != this && !other.orderComplete &&
+                        string.Equals(other.requiredItemName, order, StringComparison.OrdinalIgnoreCase))
+                    { taken = true; break; }
+                }
+                if (!taken) fresh.Add(order);
+            }
+            if (fresh.Count > 0) validOrders = fresh;
+
             requiredItemName = validOrders[UnityEngine.Random.Range(0, validOrders.Count)];
             PlayerPrefs.SetString(orderPreferenceKey, requiredItemName);
             PlayerPrefs.Save();

@@ -2,6 +2,9 @@ using UnityEngine;
 
 public class FishingGame : MonoBehaviour
 {
+    // (Brandon) Other scripts can listen for the result: true = caught, false = got away
+    public static System.Action<bool> OnFishingEnded;
+
     [Header("Settings")]
     public bool IsFishing = false;
     public FishingProgress progress;
@@ -39,6 +42,7 @@ public class FishingGame : MonoBehaviour
     public void FishingSuccess()
     {
         Debug.Log("FishingSuccess");
+        OnFishingEnded?.Invoke(true);
         SpawnFish();
         IsFishing = false;
         SetMinigameVisible(false);
@@ -48,6 +52,7 @@ public class FishingGame : MonoBehaviour
     public void FishingFail()
     {
         Debug.Log("FishingFail");
+        OnFishingEnded?.Invoke(false);
         IsFishing = false;
         SetMinigameVisible(false);
         progress.reset();
@@ -57,6 +62,12 @@ public class FishingGame : MonoBehaviour
     {
         Vector3 spawnPosition = fishingSpot.position + spawnOffset;
 
-        Instantiate(fish, spawnPosition, fishingSpot.rotation);
+        GameObject caught = Instantiate(fish, spawnPosition, fishingSpot.rotation);
+
+        // (Brandon) Hand the fish straight to the player if their hands are free
+        PickupItem item = caught.GetComponent<PickupItem>();
+        PlayerCarry carry = FindFirstObjectByType<PlayerCarry>();
+        if (item != null && carry != null && !carry.IsHoldingItem)
+            carry.GiveItem(item);
     }
 }
