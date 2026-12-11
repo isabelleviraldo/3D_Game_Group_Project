@@ -114,6 +114,7 @@ public static class MenuUI
         colors.pressedColor = Color.Lerp(ButtonColor, Color.black, 0.25f);
         colors.fadeDuration = 0.08f;
         button.colors = colors;
+        button.onClick.AddListener(() => SoundManager.Play("ui_click"));
         button.onClick.AddListener(onClick);
 
         CreateText(go.transform, label, 40, font, Vector2.zero, rt.sizeDelta, Color.white);
