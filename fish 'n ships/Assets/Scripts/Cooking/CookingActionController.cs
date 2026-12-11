@@ -176,6 +176,8 @@ public class CookingActionController : MonoBehaviour
     public bool ActionSucceeded { get; private set; }
     public bool ActionBurned { get; private set; }
     public bool IsWaitingForShake { get; private set; }
+    public int CompletedShakes => completedShakes; // (Brandon) read by GameGuideHUD
+    public bool PanSelected => panSelected;          // (Brandon) read by GameGuideHUD
 
     [Header("World UI anchors")]
     [Tooltip("The station currently associated with the active cooking UI.")]

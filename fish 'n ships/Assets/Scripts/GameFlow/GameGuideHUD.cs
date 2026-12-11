@@ -53,7 +53,7 @@ public class GameGuideHUD : MonoBehaviour
           "Chips: potato -> cutting board -> fryer.  Put both on the assembly counter, then serve" },
         { "grilled fish",
           "1. Cut a fish on the cutting board   2. Pan: press E\n" +
-          "3. When SHAKE NOW shows: press E at the pan, then shake the mouse back and forth (x3)   4. Serve" },
+          "3. When SHAKE NOW shows: press E at the pan, then wiggle the mouse back and forth (x2)   4. Serve" },
         { "grilled fish with rice",
           "Grilled fish: cut fish -> pan.   Cooked rice: rice -> fryer\n" +
           "Put both on the assembly counter, then serve" },
@@ -68,6 +68,10 @@ public class GameGuideHUD : MonoBehaviour
           "Put all 4 on the assembly counter, press E and scroll the mouse wheel UP steadily" },
     };
 
+    [Tooltip("Shorter, simpler pan shaking (2 shakes, every 6 seconds)")]
+    public bool easierPan = true;
+    CookingActionController cooking;
+
     void Start()
     {
         if (font == null) font = MenuUI.DefaultFont;
@@ -80,6 +84,19 @@ public class GameGuideHUD : MonoBehaviour
         }
 
         if (hideOldDebugText) HideOldText();
+
+        // (Brandon) Make pan shaking quicker/easier so it fits in a 3 minute round
+        cooking = FindFirstObjectByType<CookingActionController>();
+        if (cooking != null && easierPan)
+        {
+            cooking.secondsBetweenShakeRequests = 6f;  // was 30
+            cooking.shakeWindowSeconds = 12f;          // was 20
+            cooking.shakeSignalDelaySeconds = 0f;      // was 2
+            cooking.shakesRequired = 2;                // was 3
+            cooking.whiteHeatSeconds = 10f;            // fryer: not ready (was 20)
+            cooking.yellowHeatSeconds = 10f;           // fryer: almost (was 20)
+            cooking.orangeHeatSeconds = 15f;           // fryer: READY window (was 20)
+        }
 
         Canvas canvas = MenuUI.CreateCanvas("Guide HUD Canvas", 40);
 
@@ -241,10 +258,42 @@ public class GameGuideHUD : MonoBehaviour
         if (rod != null)
             return "Fishing spot:  press E to fish";
 
+        // Pan (works from anywhere on the deck so you don't miss it)
+        if (cooking != null && cooking.CurrentAction == CookingActionController.CookingAction.PanCooking && !cooking.ActionBurned)
+        {
+            if (cooking.IsWaitingForShake && cooking.PanSelected)
+                return "SHAKE!  Wiggle the mouse quickly left-right";
+            if (cooking.IsWaitingForShake)
+                return "PAN: SHAKE NOW!  Go to the pan and press E, then wiggle the mouse";
+            if (cooking.CompletedShakes >= cooking.shakesRequired && !cooking.ActionSucceeded)
+                return "Pan is done!  Press E at the pan to finish it";
+        }
+
+        // Fryer status (works from anywhere on the deck)
+        if (cooking != null && cooking.CurrentAction == CookingActionController.CookingAction.Frying &&
+            !cooking.ActionSucceeded && !cooking.ActionBurned)
+        {
+            switch (cooking.CurrentHeatColor)
+            {
+                case CookingActionController.HeatColor.White:  return "Fryer: cooking... (not ready yet)";
+                case CookingActionController.HeatColor.Yellow: return "Fryer: almost ready...";
+                case CookingActionController.HeatColor.Orange: return "FRYER IS READY!  Go press F to take it out before it burns";
+                case CookingActionController.HeatColor.Red:    return "FRYER IS BURNING!  Take it out now";
+            }
+        }
+
         // Cooking stations
         CookingStation station = Nearest(FindObjectsByType<CookingStation>(FindObjectsSortMode.None));
         if (station != null)
+        {
+            ItemSpot spot = station.GetComponent<ItemSpot>();
+            string onIt = spot != null && spot.CurrentItem != null ? spot.CurrentItem.itemName : "";
+            if (station.LastMessage.StartsWith("This ingredient cannot") &&
+                (onIt == "fish" || onIt == "vegetable" || onIt == "potato") &&
+                station.stationType != CookingStation.StationType.CuttingBoard)
+                return StationName(station) + ":  Cut the " + onIt + " on the cutting board first!";
             return StationName(station) + ":  " + station.LastMessage;
+        }
 
         // Assembly counter
         AssemblyStation assembly = Nearest(FindObjectsByType<AssemblyStation>(FindObjectsSortMode.None));
