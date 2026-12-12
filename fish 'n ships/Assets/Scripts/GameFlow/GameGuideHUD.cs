@@ -34,6 +34,14 @@ public class GameGuideHUD : MonoBehaviour
     private PlayerCarry playerCarry;
     private Transform player;
 
+    // Order bubbles floating over each customer's head
+    [Tooltip("Show each customer's order above their head")]
+    public bool showOrderBubbles = true;
+    public float bubbleHeight = 1.25f;
+    private RectTransform canvasRect;
+    private Transform bubbleParent;
+    private readonly Dictionary<CustomerDelivery, Text> bubbles = new Dictionary<CustomerDelivery, Text>();
+
     // Step-by-step instructions for each dish a customer can order
     static readonly Dictionary<string, string> Recipes = new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase)
     {
@@ -45,7 +53,7 @@ public class GameGuideHUD : MonoBehaviour
           "Chips: potato -> cutting board -> fryer.  Put both on the assembly counter, then serve" },
         { "grilled fish",
           "1. Cut a fish on the cutting board   2. Pan: press E\n" +
-          "3. When SHAKE NOW shows: press E at the pan, then shake the mouse back and forth (x3)   4. Serve" },
+          "3. When SHAKE NOW shows: press E at the pan, then wiggle the mouse back and forth (x2)   4. Serve" },
         { "grilled fish with rice",
           "Grilled fish: cut fish -> pan.   Cooked rice: rice -> fryer\n" +
           "Put both on the assembly counter, then serve" },
@@ -60,6 +68,10 @@ public class GameGuideHUD : MonoBehaviour
           "Put all 4 on the assembly counter, press E and scroll the mouse wheel UP steadily" },
     };
 
+    [Tooltip("Shorter, simpler pan shaking (2 shakes, every 6 seconds)")]
+    public bool easierPan = true;
+    CookingActionController cooking;
+
     void Start()
     {
         if (font == null) font = MenuUI.DefaultFont;
@@ -73,12 +85,27 @@ public class GameGuideHUD : MonoBehaviour
 
         if (hideOldDebugText) HideOldText();
 
+        // (Brandon) Make pan shaking quicker/easier so it fits in a 3 minute round
+        cooking = FindFirstObjectByType<CookingActionController>();
+        if (cooking != null && easierPan)
+        {
+            cooking.secondsBetweenShakeRequests = 6f;  // was 30
+            cooking.shakeWindowSeconds = 12f;          // was 20
+            cooking.shakeSignalDelaySeconds = 0f;      // was 2
+            cooking.shakesRequired = 2;                // was 3
+            cooking.whiteHeatSeconds = 10f;            // fryer: not ready (was 20)
+            cooking.yellowHeatSeconds = 10f;           // fryer: almost (was 20)
+            cooking.orangeHeatSeconds = 15f;           // fryer: READY window (was 20)
+        }
+
         Canvas canvas = MenuUI.CreateCanvas("Guide HUD Canvas", 40);
 
         // --- Top: order ---
-        RectTransform top = CreateBox(canvas.transform, new Vector2(0f, 430f), new Vector2(1060f, 200f));
-        orderTitle = MenuUI.CreateText(top, "", 32, font, new Vector2(0f, 50f), new Vector2(1020f, 90f), MenuUI.TitleColor);
-        orderSteps = MenuUI.CreateText(top, "", 23, font, new Vector2(0f, -55f), new Vector2(1020f, 80f), Color.white);
+        RectTransform top = CreateBox(canvas.transform, new Vector2(0f, 420f), new Vector2(1100f, 230f));
+        orderTitle = MenuUI.CreateText(top, "", 32, font, new Vector2(0f, 65f), new Vector2(1060f, 90f), MenuUI.TitleColor);
+        orderSteps = MenuUI.CreateText(top, "", 23, font, new Vector2(0f, -50f), new Vector2(1060f, 120f), Color.white);
+        canvasRect = canvas.GetComponent<RectTransform>();
+        bubbleParent = canvas.transform;
 
         // --- Bottom: holding + hint ---
         RectTransform bottom = CreateBox(canvas.transform, new Vector2(0f, -470f), new Vector2(1100f, 110f));
@@ -111,6 +138,53 @@ public class GameGuideHUD : MonoBehaviour
         if (orderTitle == null) return;
         UpdateOrder();
         UpdateBottom();
+        UpdateBubbles();
+    }
+
+    void UpdateBubbles()
+    {
+        Camera cam = Camera.main;
+        List<CustomerDelivery> gone = new List<CustomerDelivery>();
+        foreach (var pair in bubbles)
+            if (pair.Key == null) gone.Add(pair.Key);
+        foreach (CustomerDelivery c in gone) { if (bubbles[c] != null) Destroy(bubbles[c].transform.parent.gameObject); bubbles.Remove(c); }
+
+        foreach (CustomerDelivery c in FindObjectsByType<CustomerDelivery>(FindObjectsSortMode.None))
+        {
+            CustomerMover m = c.GetComponent<CustomerMover>();
+            bool show = showOrderBubbles && cam != null && c.gameObject.activeInHierarchy
+                        && !c.OrderComplete && (m == null || m.IsWaiting);
+
+            if (!bubbles.TryGetValue(c, out Text label))
+            {
+                RectTransform box = CreateBox(bubbleParent, Vector2.zero, new Vector2(150f, 56f));
+                box.name = "Order Bubble";
+                box.SetAsFirstSibling(); // draw behind the order / hint boxes
+                label = MenuUI.CreateText(box, "", 19, font, Vector2.zero, new Vector2(146f, 54f), Color.white);
+                bubbles[c] = label;
+            }
+            GameObject bubble = label.transform.parent.gameObject;
+
+            Vector3 screen = show ? cam.WorldToScreenPoint(c.transform.position + Vector3.up * bubbleHeight) : Vector3.zero;
+            if (!show || screen.z < 0f) { bubble.SetActive(false); continue; }
+            bubble.SetActive(true);
+
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, screen, null, out Vector2 local);
+            ((RectTransform)bubble.transform).anchoredPosition = local;
+
+            float patience = PatienceOf(c);
+            if (patience < float.MaxValue)
+            {
+                label.text = ShortName(c.requiredItemName) + "\n" + FormatTime(patience);
+                float frac = m != null ? m.PatienceFraction : 1f;
+                label.color = frac > 0.5f ? Color.white : (frac > 0.25f ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 0.4f, 0.35f));
+            }
+            else
+            {
+                label.text = ShortName(c.requiredItemName);
+                label.color = Color.white;
+            }
+        }
     }
 
     void UpdateOrder()
@@ -176,10 +250,50 @@ public class GameGuideHUD : MonoBehaviour
 
     string NearbyHint()
     {
+        // Fishing (Jason's mini-game)
+        FishingGame fishing = FindFirstObjectByType<FishingGame>();
+        if (fishing != null && fishing.IsFishing)
+            return "Fishing!  HOLD SPACE to swing your bar, LET GO on a yellow target";
+        FishingRod rod = Nearest(FindObjectsByType<FishingRod>(FindObjectsSortMode.None), 3f);
+        if (rod != null)
+            return "Fishing spot:  press E to fish";
+
+        // Pan (works from anywhere on the deck so you don't miss it)
+        if (cooking != null && cooking.CurrentAction == CookingActionController.CookingAction.PanCooking && !cooking.ActionBurned)
+        {
+            if (cooking.IsWaitingForShake && cooking.PanSelected)
+                return "SHAKE!  Wiggle the mouse quickly left-right";
+            if (cooking.IsWaitingForShake)
+                return "PAN: SHAKE NOW!  Go to the pan and press E, then wiggle the mouse";
+            if (cooking.CompletedShakes >= cooking.shakesRequired && !cooking.ActionSucceeded)
+                return "Pan is done!  Press E at the pan to finish it";
+        }
+
+        // Fryer status (works from anywhere on the deck)
+        if (cooking != null && cooking.CurrentAction == CookingActionController.CookingAction.Frying &&
+            !cooking.ActionSucceeded && !cooking.ActionBurned)
+        {
+            switch (cooking.CurrentHeatColor)
+            {
+                case CookingActionController.HeatColor.White:  return "Fryer: cooking... (not ready yet)";
+                case CookingActionController.HeatColor.Yellow: return "Fryer: almost ready...";
+                case CookingActionController.HeatColor.Orange: return "FRYER IS READY!  Go press F to take it out before it burns";
+                case CookingActionController.HeatColor.Red:    return "FRYER IS BURNING!  Take it out now";
+            }
+        }
+
         // Cooking stations
         CookingStation station = Nearest(FindObjectsByType<CookingStation>(FindObjectsSortMode.None));
         if (station != null)
+        {
+            ItemSpot spot = station.GetComponent<ItemSpot>();
+            string onIt = spot != null && spot.CurrentItem != null ? spot.CurrentItem.itemName : "";
+            if (station.LastMessage.StartsWith("This ingredient cannot") &&
+                (onIt == "fish" || onIt == "vegetable" || onIt == "potato") &&
+                station.stationType != CookingStation.StationType.CuttingBoard)
+                return StationName(station) + ":  Cut the " + onIt + " on the cutting board first!";
             return StationName(station) + ":  " + station.LastMessage;
+        }
 
         // Assembly counter
         AssemblyStation assembly = Nearest(FindObjectsByType<AssemblyStation>(FindObjectsSortMode.None));
@@ -231,6 +345,18 @@ public class GameGuideHUD : MonoBehaviour
             case CookingStation.StationType.Fryer: return "Fryer";
             case CookingStation.StationType.Pan: return "Pan";
             default: return s.name;
+        }
+    }
+
+    // Short dish names so bubbles stay small
+    static string ShortName(string dish)
+    {
+        switch ((dish ?? "").Trim().ToLower())
+        {
+            case "grilled fish with vegetables": return "Grilled fish + veg";
+            case "grilled fish with rice": return "Grilled fish + rice";
+            case "fried fish and chips": return "Fish & chips";
+            default: return Capitalize(dish);
         }
     }
 

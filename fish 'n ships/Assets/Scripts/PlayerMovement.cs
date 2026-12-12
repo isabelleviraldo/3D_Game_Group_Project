@@ -35,7 +35,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        if (PauseMenu.IsPaused || RoundManager.IsGameOver) return; // ignore input while paused / after time's up
+        if (PauseMenu.IsPaused || RoundManager.IsGameOver || FishingAssist.PlayerBusyFishing) return; // ignore input while paused / after time's up / fishing
 
         // 1. Read the keyboard (WASD or arrow keys)
         Vector2 input = Vector2.zero;

@@ -275,7 +275,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07a2dcf4725ec420482bfe4ae2ea0c6c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  gameSceneName: cooking-game-loop
+  gameSceneName: main-game
   gameTitle: Fish and Ships
   subtitle: A seafaring cooking game
   font: {fileID: 0}

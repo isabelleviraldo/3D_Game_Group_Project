@@ -14,6 +14,12 @@ public class PlayerBar : MonoBehaviour
     public Canvas canvas;
     public string targetTag = "Target";
 
+    [Tooltip("(Brandon) Count a hit when the CENTER of your bar is on a target, instead of the whole bar being inside it")]
+    public bool forgivingHits = true;
+
+    [Tooltip("(Brandon) Hold SPACE to swing, let go on a target to hook it. Off = Jason's original mouse controls")]
+    public bool useSpaceControls = true;
+
     private float currentAngle;
     private float startingZRotation;
 
@@ -35,20 +41,38 @@ public class PlayerBar : MonoBehaviour
             return;
         }
 
-        if (Mouse.current != null &&
-            Mouse.current.rightButton.wasPressedThisFrame)
+        if (useSpaceControls)
         {
-            CheckBodyArea();
-        }
+            // (Brandon) One-button controls: HOLD Space to swing the bar,
+            // LET GO on a yellow target to hook it. The bar then swings back.
+            Keyboard kb = Keyboard.current;
+            bool holding = kb != null && kb.spaceKey.isPressed;
 
-        if (Mouse.current != null &&
-            Mouse.current.leftButton.isPressed)
-        {
-            currentAngle -= rotationSpeed * Time.deltaTime;
+            if (kb != null && kb.spaceKey.wasReleasedThisFrame)
+                CheckBodyArea();
+
+            if (holding)
+                currentAngle -= rotationSpeed * Time.deltaTime;
+            else
+                currentAngle += rotationSpeed * 2f * Time.deltaTime; // return a bit faster
         }
         else
         {
-            currentAngle += rotationSpeed * Time.deltaTime;
+            if (Mouse.current != null &&
+                Mouse.current.rightButton.wasPressedThisFrame)
+            {
+                CheckBodyArea();
+            }
+
+            if (Mouse.current != null &&
+                Mouse.current.leftButton.isPressed)
+            {
+                currentAngle -= rotationSpeed * Time.deltaTime;
+            }
+            else
+            {
+                currentAngle += rotationSpeed * Time.deltaTime;
+            }
         }
 
         currentAngle = Mathf.Clamp(
@@ -90,7 +114,10 @@ public class PlayerBar : MonoBehaviour
             if (targetRect == null)
                 continue;
 
-            if (IsPlayerFullyInside(bodyArea, targetRect))
+            bool hit = forgivingHits
+                ? IsCenterInside(bodyArea, targetRect)
+                : IsPlayerFullyInside(bodyArea, targetRect);
+            if (hit)
             {
                 Debug.Log("Target successfully detected.");
                 Progress.Hooked();
@@ -102,6 +129,17 @@ public class PlayerBar : MonoBehaviour
 
         Debug.Log("No target detected.");
         Progress.Failed_Check();
+    }
+
+    // (Brandon) Friendlier check: is the middle of the player's bar over the target?
+    private bool IsCenterInside(RectTransform player, RectTransform target)
+    {
+        Vector3[] corners = new Vector3[4];
+        player.GetWorldCorners(corners);
+        Vector3 center = (corners[0] + corners[2]) * 0.5f;
+        Camera uiCamera = GetUICamera();
+        Vector2 screenCenter = RectTransformUtility.WorldToScreenPoint(uiCamera, center);
+        return RectTransformUtility.RectangleContainsScreenPoint(target, screenCenter, uiCamera);
     }
 
     private bool IsPlayerFullyInside(

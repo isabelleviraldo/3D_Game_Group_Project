@@ -9,8 +9,9 @@ public class FishingProgress : MonoBehaviour
     public float SuccessGrow = 0.2f;
     public float FailedDecrease = 0.1f;
 
-    public Vector3 MinScale = new Vector3(0.25f, 0.25f, 0.25f);
-    public Vector3 MaxScale = new Vector3(2.6f, 2.6f, 2.6f);
+    public Vector3 MinScale = new Vector3(0.025f, 0.025f, 0.025f);
+    public Vector3 MaxScale = new Vector3(0.6f, 0.6f, 0.6f);
+    public Vector3 OriginalScale = new Vector3(0.15f, 0.15f, 0.15f);
 
     public bool GameStarts = false;
     public bool Success = false;
@@ -29,6 +30,13 @@ public class FishingProgress : MonoBehaviour
         Success = false;
 
         progressCoroutine = StartCoroutine(ShrinkLoop());
+    }
+
+    public void reset()
+    {
+        GameStarts = false;
+        Success = false;
+        transform.localScale = OriginalScale;
     }
 
     private IEnumerator ShrinkLoop()

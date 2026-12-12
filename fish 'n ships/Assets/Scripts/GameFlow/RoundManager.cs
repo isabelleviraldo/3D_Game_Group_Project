@@ -26,6 +26,11 @@ public class RoundManager : MonoBehaviour
     [Tooltip("Points for each delivered order")]
     public int pointsPerOrder = 100;
 
+    [Header("Star rating (shown on the Time's Up screen)")]
+    public int oneStarScore = 200;
+    public int twoStarScore = 400;
+    public int threeStarScore = 600;
+
     [Header("Menus")]
     public string mainMenuSceneName = "MainMenu";
     [Tooltip("Optional: drag a font here. Leave empty for the default.")]
@@ -40,6 +45,7 @@ public class RoundManager : MonoBehaviour
     private Text timerText;
     private GameObject gameOverRoot;
     private Text resultsText;
+    private Text starsText;
 
     void Awake()
     {
@@ -69,9 +75,12 @@ public class RoundManager : MonoBehaviour
         gameOverRoot = over.gameObject;
         MenuUI.CreatePanel(gameOverRoot.transform, "Dim", new Color(0f, 0f, 0f, 0.75f));
         MenuUI.CreateText(gameOverRoot.transform, "Time's Up!", 110, font,
-            new Vector2(0f, 290f), new Vector2(1400f, 150f), MenuUI.TitleColor);
-        resultsText = MenuUI.CreateText(gameOverRoot.transform, "", 50, font,
-            new Vector2(0f, 120f), new Vector2(1400f, 160f), Color.white);
+            new Vector2(0f, 340f), new Vector2(1400f, 140f), MenuUI.TitleColor);
+        starsText = MenuUI.CreateText(gameOverRoot.transform, "", 100, font,
+            new Vector2(0f, 220f), new Vector2(1400f, 120f), Color.white);
+        starsText.supportRichText = true;
+        resultsText = MenuUI.CreateText(gameOverRoot.transform, "", 42, font,
+            new Vector2(0f, 85f), new Vector2(1400f, 170f), Color.white);
         MenuUI.CreateButton(gameOverRoot.transform, "Play Again", font, new Vector2(0f, -60f), PlayAgain);
         MenuUI.CreateButton(gameOverRoot.transform, "Main Menu", font, new Vector2(0f, -180f), GoToMainMenu);
         gameOverRoot.SetActive(false);
@@ -119,10 +128,21 @@ public class RoundManager : MonoBehaviour
     {
         IsGameOver = true;
         Time.timeScale = 0f;
-        resultsText.text = "Orders delivered: " + OrdersDelivered + "   Tips: " + TipsEarned + "\nFinal score: " + Score;
+        int stars = StarsEarned;
+        string gold = "<color=#FFD23F>\u2605</color>", grey = "<color=#555555>\u2605</color>";
+        starsText.text = (stars >= 1 ? gold : grey) + " " + (stars >= 2 ? gold : grey) + " " + (stars >= 3 ? gold : grey);
+        string[] verdicts = { "Sunk! Try again", "Smooth sailing!", "Ship shape!", "Captain of the Seas!" };
+        string next = stars == 0 ? "Score " + oneStarScore + " for 1 star"
+                    : stars == 1 ? "Score " + twoStarScore + " for 2 stars"
+                    : stars == 2 ? "Score " + threeStarScore + " for 3 stars" : "Perfect round!";
+        resultsText.text = verdicts[stars] + "   (" + next + ")\n" +
+                           "Orders delivered: " + OrdersDelivered + "   Tips: " + TipsEarned + "   Final score: " + Score;
         gameOverRoot.SetActive(true);
         Debug.Log("Round over. Score: " + Score);
     }
+
+    public int StarsEarned =>
+        Score >= threeStarScore ? 3 : Score >= twoStarScore ? 2 : Score >= oneStarScore ? 1 : 0;
 
     void PlayAgain()
     {

@@ -32,6 +32,14 @@ public class CustomerSpawner : MonoBehaviour
     [Tooltip("Seconds between new customers")]
     public float timeBetweenCustomers = 6f;
 
+    [Header("Boats")]
+    [Tooltip("Customers ride in on this boat (filled in automatically). Leave empty for no boat.")]
+    public GameObject boatModel;
+    [Tooltip("Boat length")]
+    public float boatSize = 2.6f;
+    [Tooltip("How far the customer's feet sink into the boat")]
+    public float feetInBoat = 0.25f;
+
     [Header("Customer settings")]
     public float patienceSeconds = 120f;
     public int maxTip = 50;
@@ -108,9 +116,63 @@ public class CustomerSpawner : MonoBehaviour
         mover.moveSpeed = swimSpeed;
         mover.Init(this, spot, waitPos, startPos);
 
-        customer.gameObject.SetActive(true); // Start() runs now -> picks an order
+        customer.gameObject.SetActive(true); // its Start() runs before the next frame -> picks an order
+
+        // Boat is added after activating, so its size can be measured
+        if (boatModel != null) AddBoat(customer.transform);
         occupied[spot] = true;
     }
+
+    // Puts a little boat under the customer, sized and lined up with their facing
+    void AddBoat(Transform customer)
+    {
+        GameObject holder = new GameObject("Boat");
+        holder.transform.SetParent(customer, false);
+
+        GameObject boat = Instantiate(boatModel, holder.transform);
+        foreach (Collider c in boat.GetComponentsInChildren<Collider>(true)) Destroy(c);
+        boat.transform.localPosition = Vector3.zero;
+        boat.transform.localRotation = Quaternion.identity;
+        boat.transform.localScale = Vector3.one;
+
+        // Size it
+        Bounds b = Measure(boat);
+        float longest = Mathf.Max(0.0001f, Mathf.Max(b.size.x, b.size.z));
+        boat.transform.localScale = Vector3.one * (boatSize / longest);
+
+        // Point the long side the way the customer faces (forward)
+        b = Measure(boat);
+        Vector3 localSize = customer.InverseTransformVector(b.size);
+        if (Mathf.Abs(localSize.x) > Mathf.Abs(localSize.z))
+            boat.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+
+        // Center under the customer, top of the boat just above their feet
+        b = Measure(boat);
+        float feetY = customer.position.y - 1f;
+        Collider body = customer.GetComponent<Collider>();
+        if (body != null) feetY = body.bounds.min.y;
+        Vector3 shift = new Vector3(customer.position.x - b.center.x, (feetY + feetInBoat) - b.max.y, customer.position.z - b.center.z);
+        boat.transform.position += shift;
+
+        holder.AddComponent<BoatRocker>();
+    }
+
+    static Bounds Measure(GameObject obj)
+    {
+        Renderer[] rs = obj.GetComponentsInChildren<Renderer>();
+        if (rs.Length == 0) return new Bounds(obj.transform.position, Vector3.one);
+        Bounds b = rs[0].bounds;
+        foreach (Renderer r in rs) b.Encapsulate(r.bounds);
+        return b;
+    }
+
+#if UNITY_EDITOR
+    void Reset()
+    {
+        boatModel = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+            "Assets/3D_Models/drive-download-20261201T083056Z-1-001/FBX/Boat.fbx");
+    }
+#endif
 
     public void CustomerGone(int spot)
     {
