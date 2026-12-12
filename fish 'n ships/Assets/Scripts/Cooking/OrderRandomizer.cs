@@ -137,6 +137,7 @@ public class OrderRandomizer : MonoBehaviour
     [Range(0f, 1f)] public float middleTipPercent = 0.15f;
 
     [Header("Display")]
+    public bool showOrderUI = true;
     public bool generateOrderOnStart;
     public bool hideOrderAfterCustomerLeaves = true;
     public Color paperColor = new Color(1f, 0.93f, 0.7f, 1f);
@@ -435,6 +436,9 @@ public class OrderRandomizer : MonoBehaviour
 
     private void OnGUI()
     {
+        if (!showOrderUI)
+            return;
+            
         if (!orderActive || currentOrder == null || customerHasLeft)
         {
             return;

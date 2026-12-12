@@ -273,8 +273,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca2845955a804b42b97f2ddf1ce7a6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingActionController
-  showDebugGUI: 1
-  showCuttingPoints: 1
+  showDebugGUI: 0
+  showCookingGameplayUI: 1
+  showCuttingPoints: 0
   startCuttingOnStart: 0
   debugActionOnStart: 0
   debugAssemblyDish: 0
@@ -561,8 +562,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca2845955a804b42b97f2ddf1ce7a6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingActionController
-  showDebugGUI: 1
-  showCuttingPoints: 1
+  showDebugGUI: 0
+  showCookingGameplayUI: 1
+  showCuttingPoints: 0
   startCuttingOnStart: 0
   debugActionOnStart: 0
   debugAssemblyDish: 0
@@ -814,7 +816,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 206432176}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -1068,10 +1070,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
@@ -1157,6 +1159,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoundManager
   roundLengthSeconds: 180
   pointsPerOrder: 100
+  oneStarScore: 200
+  twoStarScore: 400
+  threeStarScore: 600
   mainMenuSceneName: MainMenu
   font: {fileID: 0}
 --- !u!114 &375964486
@@ -1205,6 +1210,7 @@ MonoBehaviour:
   font: {fileID: 0}
   showOrderBubbles: 1
   bubbleHeight: 1.6
+  easierPan: 1
 --- !u!114 &375964489
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1242,6 +1248,7 @@ GameObject:
   - component: {fileID: 377737439}
   - component: {fileID: 377737438}
   - component: {fileID: 377737437}
+  - component: {fileID: 377737443}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1314,7 +1321,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 377737436}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -1372,13 +1379,38 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 377737436}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
   m_LocalPosition: {x: 0, y: 1.182, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1274488260}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &377737443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 377737436}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6354d93350e5c47a2eeea5787d49ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimationDriver
+  animator: {fileID: 0}
+  seated: 0
+  alwaysHoldArms: 0
+  holdOnlyWhenCarrying: 1
+  idleStateName: Idle
+  runTriggerName: run
+  idleTriggerName: idle
+  leftUpperArmOffset: {x: -55, y: 0, z: -25}
+  rightUpperArmOffset: {x: -55, y: 0, z: 25}
+  leftForeArmOffset: {x: -35, y: 0, z: 0}
+  rightForeArmOffset: {x: -35, y: 0, z: 0}
+  poseSpeed: 12
 --- !u!1 &408145273
 GameObject:
   m_ObjectHideFlags: 0
@@ -1502,8 +1534,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca2845955a804b42b97f2ddf1ce7a6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingActionController
-  showDebugGUI: 1
-  showCuttingPoints: 1
+  showDebugGUI: 0
+  showCookingGameplayUI: 1
+  showCuttingPoints: 0
   startCuttingOnStart: 0
   debugActionOnStart: 0
   debugAssemblyDish: 0
@@ -1684,7 +1717,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 644411866}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -1805,19 +1838,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1869,11 +1902,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -1955,7 +1988,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 723180252}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -2038,8 +2071,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca2845955a804b42b97f2ddf1ce7a6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingActionController
-  showDebugGUI: 1
-  showCuttingPoints: 1
+  showDebugGUI: 0
+  showCookingGameplayUI: 1
+  showCuttingPoints: 0
   startCuttingOnStart: 0
   debugActionOnStart: 0
   debugAssemblyDish: 0
@@ -2426,7 +2460,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 806425379}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -2502,6 +2536,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: bbede10f59c45954e85b676b7fc46c99, type: 3}
   m_PrefabInstance: {fileID: 351657245}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &918590237
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 377737442}
+    m_Modifications:
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3187384679435710046, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+      propertyPath: m_Name
+      value: Character_cbb54a
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
 --- !u!1001 &924798712
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2879,8 +2970,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca2845955a804b42b97f2ddf1ce7a6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingActionController
-  showDebugGUI: 1
-  showCuttingPoints: 1
+  showDebugGUI: 0
+  showCookingGameplayUI: 1
+  showCuttingPoints: 0
   startCuttingOnStart: 0
   debugActionOnStart: 0
   debugAssemblyDish: 0
@@ -3023,8 +3115,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca2845955a804b42b97f2ddf1ce7a6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingActionController
-  showDebugGUI: 1
-  showCuttingPoints: 1
+  showDebugGUI: 0
+  showCookingGameplayUI: 1
+  showCuttingPoints: 0
   startCuttingOnStart: 0
   debugActionOnStart: 0
   debugAssemblyDish: 0
@@ -3324,7 +3417,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1019658256}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -3541,7 +3634,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 826bd6703534dbe448eb55008fb6d1ac, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.75
+      value: 44.3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 826bd6703534dbe448eb55008fb6d1ac, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3826,6 +3919,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 6cddcaf7d7feafe419ed789635aec261, type: 3}
   m_PrefabInstance: {fileID: 1636534941}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &1274488260 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2352974409916930473, guid: c1e7e3c9fe3257f4ea9f080e7208ec3b, type: 3}
+  m_PrefabInstance: {fileID: 918590237}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1327218203
 GameObject:
   m_ObjectHideFlags: 0
@@ -3839,6 +3937,8 @@ GameObject:
   - component: {fileID: 1327218206}
   - component: {fileID: 1327218205}
   - component: {fileID: 1327218204}
+  - component: {fileID: 1327218210}
+  - component: {fileID: 1327218209}
   m_Layer: 0
   m_Name: customer
   m_TagString: Untagged
@@ -3865,13 +3965,12 @@ MonoBehaviour:
   - grilled fish
   - grilled fish with rice
   - grilled fish with vegetables
-  - fish taco
   - sushi
   requiredItemName: fried fish
   deliveryDistance: 2.5
   player: {fileID: 0}
   showDebugText: 1
-  secondsUntilNextOrder: 2
+  secondsUntilNextOrder: 25
 --- !u!114 &1327218205
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3895,7 +3994,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1327218203}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -3954,12 +4053,57 @@ Transform:
   m_GameObject: {fileID: 1327218203}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.8875, y: 1, z: 6.95}
+  m_LocalPosition: {x: 1.8875, y: -0.65, z: 6.95}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1327218209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1327218203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0f4a2b3b020baf4aa4fcb754156d4c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CustomerVisualRandomizer
+  characterPrefabs:
+  - {fileID: 5803974896554436073, guid: 9656e14e56297ca4cad1e11d79a7a57e, type: 3}
+  - {fileID: 5818676082942201579, guid: 5ddb42764212839478d512c0afb12cfd, type: 3}
+  - {fileID: 2769507199256119399, guid: d01e46ed3905b6e4d96a6458d14fc726, type: 3}
+  - {fileID: 5090587081827196812, guid: 6285cf03d162d9b4d86e7376b1040cc8, type: 3}
+  - {fileID: 7742650942893025642, guid: b508ace33888d604dbf39f6e9cc9413a, type: 3}
+  visualLocalPosition: {x: 0, y: -0.65, z: 0}
+  visualLocalEulerAngles: {x: 0, y: 0, z: 0}
+  visualLocalScale: {x: 1, y: 1, z: 1}
+--- !u!114 &1327218210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1327218203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a6354d93350e5c47a2eeea5787d49ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimationDriver
+  animator: {fileID: 0}
+  seated: 1
+  alwaysHoldArms: 1
+  holdOnlyWhenCarrying: 0
+  idleStateName: Idle
+  runTriggerName: run
+  idleTriggerName: idle
+  leftUpperArmOffset: {x: -55, y: 0, z: -25}
+  rightUpperArmOffset: {x: -55, y: 0, z: 25}
+  leftForeArmOffset: {x: -35, y: 0, z: 0}
+  rightForeArmOffset: {x: -35, y: 0, z: 0}
+  poseSpeed: 12
 --- !u!1001 &1394169011
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4405,8 +4549,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca2845955a804b42b97f2ddf1ce7a6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingActionController
-  showDebugGUI: 1
-  showCuttingPoints: 1
+  showDebugGUI: 0
+  showCookingGameplayUI: 1
+  showCuttingPoints: 0
   startCuttingOnStart: 0
   debugActionOnStart: 0
   debugAssemblyDish: 0
@@ -4796,19 +4941,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_SizeDelta.x
@@ -4848,11 +4993,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -5703,8 +5848,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca2845955a804b42b97f2ddf1ce7a6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingActionController
-  showDebugGUI: 1
-  showCuttingPoints: 1
+  showDebugGUI: 0
+  showCookingGameplayUI: 1
+  showCuttingPoints: 0
   startCuttingOnStart: 0
   debugActionOnStart: 0
   debugAssemblyDish: 0
@@ -5872,9 +6018,10 @@ MonoBehaviour:
   customerTemplate: {fileID: 1327218204}
   maxCustomers: 3
   spotSpacing: 2.9
-  swimDistance: 12
-  firstCustomerDelay: 1
-  timeBetweenCustomers: 6
+  swimDistance: 20
+  firstCustomerDelay: 10
+  timeBetweenCustomers: 45
+  respawnDelayAfterLeaving: 3
   boatModel: {fileID: 919132149155446097, guid: ce12651dd15cf4e4f8704efd2ac0437e, type: 3}
   boatSize: 2.6
   feetInBoat: 0.25
@@ -6046,8 +6193,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eca2845955a804b42b97f2ddf1ce7a6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CookingActionController
-  showDebugGUI: 1
-  showCuttingPoints: 1
+  showDebugGUI: 0
+  showCookingGameplayUI: 1
+  showCuttingPoints: 0
   startCuttingOnStart: 0
   debugActionOnStart: 0
   debugAssemblyDish: 0
@@ -6163,19 +6311,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5817833466690953783, guid: 17813dd8d4f7d124f8761af23485ddf7, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5817833466690953783, guid: 17813dd8d4f7d124f8761af23485ddf7, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5817833466690953783, guid: 17813dd8d4f7d124f8761af23485ddf7, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5817833466690953783, guid: 17813dd8d4f7d124f8761af23485ddf7, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5817833466690953783, guid: 17813dd8d4f7d124f8761af23485ddf7, type: 3}
       propertyPath: m_SizeDelta.x
@@ -6227,11 +6375,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5817833466690953783, guid: 17813dd8d4f7d124f8761af23485ddf7, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 5817833466690953783, guid: 17813dd8d4f7d124f8761af23485ddf7, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.5
+      value: 49.5
       objectReference: {fileID: 0}
     - target: {fileID: 5817833466690953783, guid: 17813dd8d4f7d124f8761af23485ddf7, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -6296,19 +6444,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0.5
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_SizeDelta.x
@@ -6348,11 +6496,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 3233237673799900332, guid: e9ab8f37cc958774482aaf568586013d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

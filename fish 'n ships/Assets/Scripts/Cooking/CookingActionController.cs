@@ -107,6 +107,9 @@ public class CookingActionController : MonoBehaviour
 
     [Header("Prototype testing")]
     public bool showDebugGUI = true;
+    [Header("Player-facing minigame visuals")]
+    [Tooltip("Keep the cutting guide, thermometer, pan signal, and rolling meter visible during gameplay.")]
+    public bool showCookingGameplayUI = true;
     [Tooltip("When enabled, the cutting points are visible. The blue outline remains visible either way.")]
     public bool showCuttingPoints = true;
     public bool startCuttingOnStart;
@@ -865,45 +868,55 @@ public class CookingActionController : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!showDebugGUI || CurrentAction == CookingAction.None)
-        {
+        if (CurrentAction == CookingAction.None)
             return;
-        }
-
-        GUIStyle style = new GUIStyle(GUI.skin.box)
+    
+        // Debug text panel only
+        if (showDebugGUI)
         {
-            fontSize = 18,
-            alignment = TextAnchor.UpperLeft,
-            normal = { textColor = Color.white }
-        };
-
-        GUI.Box(
-            new Rect(20f, 20f, 390f, 110f),
-            $"Action: {CurrentAction}\nIngredient: {currentIngredientName}\n{GetStatusText()}",
-            style);
+            GUIStyle style = new GUIStyle(GUI.skin.box)
+            {
+                fontSize = 18,
+                alignment = TextAnchor.UpperLeft,
+                normal = { textColor = Color.white }
+            };
+    
+            GUI.Box(
+                new Rect(20f, 20f, 390f, 110f),
+                $"Action: {CurrentAction}\nIngredient: {currentIngredientName}\n{GetStatusText()}",
+                style);
+        }
+    
+        // Player-facing gameplay visuals are controlled separately from debug text.
+        if (!showCookingGameplayUI)
+            return;
 
         if (CurrentAction == CookingAction.Cutting)
         {
             DrawCuttingTarget();
         }
-
+    
         if (CurrentAction == CookingAction.Frying)
         {
             DrawThermometer();
         }
-
+    
         if (CurrentAction == CookingAction.PanCooking)
         {
             DrawPanSignal();
         }
-
+    
         if (CurrentAction == CookingAction.Assembly)
         {
             DrawRollSpeedMeter();
-
-            if (assemblyDebugClickMode && placedAssemblyItems.Count < requiredAssemblyItems.Count)
+    
+            // Keep this temporary testing button hidden with debug mode.
+            if (showDebugGUI &&
+                assemblyDebugClickMode &&
+                placedAssemblyItems.Count < requiredAssemblyItems.Count)
             {
-                if (GUI.Button(new Rect(Screen.width * 0.5f - 110f, Screen.height - 100f, 220f, 55f),
+                if (GUI.Button(
+                    new Rect(Screen.width * 0.5f - 110f, Screen.height - 100f, 220f, 55f),
                     $"Place item ({placedAssemblyItems.Count + 1}/4)"))
                 {
                     RegisterDebugAssemblyClick();

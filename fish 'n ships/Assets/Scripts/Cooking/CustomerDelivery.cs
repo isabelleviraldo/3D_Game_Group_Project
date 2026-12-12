@@ -22,7 +22,6 @@ public class CustomerDelivery : MonoBehaviour
         "grilled fish",
         "grilled fish with rice",
         "grilled fish with vegetables",
-        "fish taco",
         "sushi"
     };
 
